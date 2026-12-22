@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faust – Das Jüngste Gericht</title>
+  <style>
+    :root {
+      --bg: #121013;
+      --panel: #1e1a20;
+      --gold: #d4af37;
+      --crimson: #8b1e24;
+      --text: #eae6df;
+      --muted: #9e9689;
+    }
+    body {
+      margin: 0;
+      font-family: 'Georgia', serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .courtroom {
+      max-width: 760px;
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 32px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #3a333d;
+      padding-bottom: 14px;
+      margin-bottom: 24px;
+    }
+    .badge {
+      font-family: system-ui, sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: #2c2630;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 1.5rem;
+      color: var(--gold);
+    }
+    .dossier {
+      background: #f4eedf;
+      color: #241f1c;
+      padding: 16px 20px;
+      border-left: 4px solid var(--crimson);
+      border-radius: 4px;
+      margin: 18px 0;
+      font-family: 'Courier New', monospace;
+      font-size: 0.92rem;
+    }
+    .story {
+      line-height: 1.65;
+      font-size: 1.05rem;
+      margin-bottom: 24px;
+    }
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    button {
+      background: #2a242d;
+      color: var(--text);
+      border: 1px solid #4d4352;
+      padding: 14px 18px;
+      border-radius: 6px;
+      font-family: 'Georgia', serif;
+      font-size: 0.98rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    button:hover {
+      border-color: var(--gold);
+      background: #362e3a;
+      transform: translateX(4px);
+    }
+    .restart {
+      margin-top: 16px;
+      text-align: center;
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+  </style>
+</head>
+<body>
+  <div class="courtroom">
+    <header>
+      <span class="badge" id="act-label">Prolog</span>
+      <span class="badge" id="role-label">Rolle: Ungewählt</span>
+    </header>
+    <h1 id="scene-title">Das Gericht nach dem Kerker</h1>
+    <div id="dossier-box" class="dossier" style="display: none;"></div>
+    <p id="story-text" class="story"></p>
+    <div id="choices-container" class="choices"></div>
+  </div>
+
+  <script>
+    const state = {
+      role: null,      // 'gott' oder 'mephisto'
+      faustGuilt: 0,
+      gretchenGrace: 0
+    };
+
+    const scenes = {
+      start: {
+        act: 'Prolog',
+        title: 'Das Gericht nach dem Kerker',
+        text: 'Die Kerkertür fällt ins Schloss. „Sie ist gerichtet!“ hallt es von oben, „Ist gerettet!“ antwortet eine Stimme. Doch die Zeit friert ein. Bevor die Seelen geschieden werden, tritt das höchste Tribunal zusammen. Wähle deine Rolle:',
+        choices: [
+          {
+            label: 'Als GOTT (Der Herr) – Richter & Verteidiger der Gnade',
+            next: 'faust_intro',
+            effect: () => { state.role = 'Gott'; }
+          },
+          {
+            label: 'Als MEPHISTO – Zynischer Ankläger & Herr der Verträge',
+            next: 'faust_intro',
+            effect: () => { state.role = 'Mephisto'; }
+          }
+        ]
+      },
+
+      faust_intro: {
+        act: 'Akt I – Fall Faust',
+        title: 'Akte Nr. 1: Heinrich Faust',
+        dossier: 'AKTE: H. FAUST | VERGEHEN: Teufelspakt, fahrlässige Tötung (Mutter), Duellmord (Valentin), Verführung & Flucht.',
+        text: () => state.role === 'Gott'
+          ? 'Der Gerichtssaal ist in kaltes Licht getaucht. Mephisto schleudert dir die dicke Akte von Faust auf den Tisch: „Dein bester Knecht, Herr! Drei Leichen, ein gebrochenes Herz – und er ist geflohen. Was sagst du dazu?“'
+          : 'Du breitest die blutrote Akte von Faust auf dem Richtertisch aus. Der Herr blickt dich schweigend an. Es liegt an dir, mit welchem Vorwurf du die Verhandlung gegen deinen eigenen Vertragspartner eröffnest.',
+        choices: [
+          {
+            label: 'Den Fokus auf Fausts Reue und den „rechten Weg“ lenken.',
+            next: 'faust_valentin',
+            effect: () => { state.faustGuilt -= 1; }
+          },
+          {
+            label: 'Den Mord an Valentin und die Flucht aus dem Kerker anklagen.',
+            next: 'faust_valentin',
+            effect: () => { state.faustGuilt += 2; }
+          },
+          {
+            label: 'Die Frage aufwerfen, wer eigentlich den Pakt und die Tat gesteuert hat.',
+            next: 'faust_valentin',
+            effect: () => { state.faustGuilt += 0; }
+          }
+        ]
+      },
+
+      faust_valentin: {
+        act: 'Akt I – Fall Faust',
+        title: 'Zwischenspruch im Fall Faust',
+        dossier: 'BEWEISSTÜCK B: Das zerbrochene Schwert von Valentin & der Schlaftrunk-Flakon.',
+        text: 'Ein Flüstern geht durch den Saal. Faust selbst steht stumm in den Schatten. Wie fällst du dein Zwischenurteil über seine Schuld?',
+        choices: [
+          {
+            label: 'Vertagung: Fausts Fall ist noch nicht beendet – er muss weiterleben und büßen.',
+            next: 'gretchen_intro',
+            effect: () => { state.faustGuilt -= 1; }
+          },
+          {
+            label: 'Schuldspruch: Wer einen Unschuldigen aus Egoismus zerstört, hat keine Gnade verdient.',
+            next: 'gretchen_intro',
+            effect: () => { state.faustGuilt += 2; }
+          }
+        ]
+      },
+
+      gretchen_intro: {
+        act: 'Akt II – Fall Gretchen',
+        title: 'Akte Nr. 2: Margarete (Gretchen)',
+        dossier: 'AKTE: MARGARETE | VERGEHEN: Kindesmord im Wahn, Giftgabe an die Mutter, Verstoß gegen das Gesetz.',
+        text: 'Die erste Akte wird geschlossen. Nun wird eine schmale, nasse Akte hereingebracht. Gretchen kniet im Kerkerlicht, den Blick nach oben gerichtet.',
+        choices: [
+          {
+            label: '„Sie hat ihr Urteil auf Erden selbst angenommen – das beweist wahre Reue.“',
+            next: 'ending_check',
+            effect: () => { state.gretchenGrace += 2; }
+          },
+          {
+            label: '„Reue macht ein totes Kind nicht wieder lebendig. Gesetz ist Gesetz.“',
+            next: 'ending_check',
+            effect: () => { state.gretchenGrace -= 2; }
+          },
+          {
+            label: '„Sie war ein Opfer von Manipulation – die Hauptschuld liegt nicht bei ihr.“',
+            next: 'ending_check',
+            effect: () => { state.gretchenGrace += 1; }
+          }
+        ]
+      },
+
+      ending_check: {
+        act: 'Urteilsspruch',
+        title: () => {
+          if (state.gretchenGrace >= 1 && state.faustGuilt <= 0) return 'Ende I: „Ist gerettet!“ (Kanon)';
+          if (state.gretchenGrace < 0 && state.faustGuilt >= 2) return 'Ende II: Triumph der Hölle';
+          return 'Ende III: Die geteilte Gerechtigkeit';
+        },
+        text: () => {
+          if (state.gretchenGrace >= 1 && state.faustGuilt <= 0) {
+            return 'Ein Lichtstrahl durchbricht den Gerichtssaal. Gretchen wird freigesprochen und erlöst. Fausts Verfahren bleibt offen – er muss weiter durch die Welt irren, um zu beweisen, ob er die Wahrheit noch findet.';
+          }
+          if (state.gretchenGrace < 0 && state.faustGuilt >= 2) {
+            return 'Der Hammer fällt hart. Mephisto lächelt triumphierend: Beide Urteile lauten auf schuldig. Die Wette scheint verloren – die Menschheit zerbricht an ihrer eigenen Freiheit.';
+          }
+          return 'Das Tribunal ringt lange um ein Urteil. Am Ende wird klar: Kein einfacher Spruch wird diesem Fall gerecht. Gretchen wird von himmlischer Hand getröstet, während Faust die volle Last seiner Verantwortung allein auf Erden tragen muss.';
+        },
+        choices: [
+          { label: 'Nochmal spielen (andere Rolle oder Optionen testen)', next: 'start', isRestart: true }
+        ]
+      }
+    };
+
+    function renderScene(sceneId) {
+      const scene = scenes[sceneId];
+      if (sceneId === 'start') {
+        state.role = null;
+        state.faustGuilt = 0;
+        state.gretchenGrace = 0;
+      }
+
+      document.getElementById('act-label').textContent = scene.act;
+      document.getElementById('role-label').textContent = `Rolle: ${state.role || 'Ungewählt'}`;
+      document.getElementById('scene-title').textContent = typeof scene.title === 'function' ? scene.title() : scene.title;
+      document.getElementById('story-text').textContent = typeof scene.text === 'function' ? scene.text() : scene.text;
+
+      const dossierBox = document.getElementById('dossier-box');
+      if (scene.dossier) {
+        dossierBox.style.display = 'block';
+        dossierBox.textContent = scene.dossier;
+      } else {
+        dossierBox.style.display = 'none';
+      }
+
+      const choicesContainer = document.getElementById('choices-container');
+      choicesContainer.innerHTML = '';
+      scene.choices.forEach(choice => {
+        const btn = document.createElement('button');
+        btn.textContent = choice.label;
+        if (choice.isRestart) btn.className = 'restart';
+        btn.onclick = () => {
+          if (choice.effect) choice.effect();
+          renderScene(choice.next);
+        };
+        choicesContainer.appendChild(btn);
+      });
+    }
+
+    renderScene('start');
+  </script>
+</body>
+</html>
