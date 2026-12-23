@@ -124,6 +124,10 @@
       color: var(--badge-points-fg);
       font-weight: 700;
     }
+    .toggle-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
 
     .turn-banner {
       display: flex;
@@ -457,7 +461,7 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    const SAVE_KEY = 'goettliche_gerichtsverhandlung_v11';
+    const SAVE_KEY = 'goettliche_gerichtsverhandlung_v12';
 
     const DEFAULT_SAVE = {
       points: 0,
@@ -631,6 +635,7 @@
     const state = {
       view: 'menu',
       role: 'Gott',
+      sessionTwoPlayerMode: true,
       usedGott: false,
       usedMephisto: false,
       sceneId: null,
@@ -815,7 +820,7 @@
 
     function buildReasoningItems() {
       const items = [
-        `Modus: ${save.twoPlayerMode ? '2-Spieler-Duell (Gott & Mephisto)' : '1-Spieler (Solo)'}.`,
+        `Modus: ${state.sessionTwoPlayerMode ? '2-Spieler-Duell (Gott & Mephisto)' : '1-Spieler (Solo)'}.`,
         `Waage Faust: ${state.faustScale >= 0 ? '+' : ''}${state.faustScale} (${scaleText(state.faustScale)}).`,
         `Waage Margarete: ${state.gretchenScale >= 0 ? '+' : ''}${state.gretchenScale} (${scaleText(state.gretchenScale)}).`,
         `Kerker-Wendepunkt: ${state.faustStandsGround ? 'Verantwortung / Bleiben vermerkt.' : 'Flucht oder offene Prüfung vermerkt.'}`,
@@ -828,6 +833,7 @@
     }
 
     function updateChrome() {
+      const isInMatch = state.view === 'scene';
       const showScales = state.view === 'scene' || state.view === 'ending';
       document.getElementById('scales-grid').classList.toggle('hidden', !showScales);
 
@@ -838,13 +844,16 @@
       document.getElementById('faust-status').textContent = scaleText(state.faustScale);
       document.getElementById('gretchen-status').textContent = scaleText(state.gretchenScale);
 
+      const activeMode = isInMatch ? state.sessionTwoPlayerMode : save.twoPlayerMode;
       const modeBtn = document.getElementById('btn-mode');
-      modeBtn.textContent = save.twoPlayerMode ? 'Modus: 2P Duell' : 'Modus: 1P Solo';
-      modeBtn.classList.toggle('active', Boolean(save.twoPlayerMode));
+      modeBtn.textContent = activeMode ? 'Modus: 2P Duell' : 'Modus: 1P Solo';
+      modeBtn.classList.toggle('active', Boolean(activeMode));
+      modeBtn.disabled = isInMatch;
+      modeBtn.title = isInMatch ? 'Modus ist während der laufenden Verhandlung gesperrt.' : 'Spielmodus umschalten';
 
-      document.getElementById('badge-role').textContent = state.view === 'scene'
+      document.getElementById('badge-role').textContent = isInMatch
         ? `Am Zug: ${state.role}`
-        : `Modus: ${save.twoPlayerMode ? '2P' : '1P'}`;
+        : `Modus: ${activeMode ? '2P' : '1P'}`;
       document.getElementById('badge-points').textContent = `${save.points} Punkte`;
 
       const soundBtn = document.getElementById('btn-sound');
@@ -989,7 +998,7 @@
         app.innerHTML = `
           <h1>Modus &amp; Startseite wählen</h1>
           <div class="turn-banner">
-            <span><strong>Schalter:</strong> ${save.twoPlayerMode ? '2-Spieler-Duell (Gott & Mephisto wechseln sich ab)' : '1-Spieler (Solo mit fester Seite)'}</span>
+            <span><strong>Schalter (vor Start wählbar):</strong> ${save.twoPlayerMode ? '2-Spieler-Duell (Gott & Mephisto wechseln sich automatisch ab)' : '1-Spieler (Solo – Seite bleibt fest)'}</span>
             <button class="toggle-btn ${save.twoPlayerMode ? 'active' : ''}" onclick="toggleTwoPlayer()">${save.twoPlayerMode ? '2P Aktiv' : '1P Aktiv'}</button>
           </div>
           <div class="role-grid">
@@ -1008,8 +1017,8 @@
         const tabText = s.dossier[state.activeTab];
         app.innerHTML = `
           <div class="turn-banner">
-            <span><strong>Am Zug:</strong> ${state.role} ${save.twoPlayerMode ? '(2-Spieler-Schalter)' : '(Solo)'}</span>
-            <button class="toggle-btn active" onclick="switchTurn()">Schalter: ${state.role === 'Gott' ? 'Zu Mephisto wechseln' : 'Zu Gott wechseln'}</button>
+            <span><strong>Am Zug:</strong> ${state.role} – ${state.sessionTwoPlayerMode ? '2-Spieler-Duell (Modus & Seite gesperrt)' : '1-Spieler-Solo (Modus & Seite gesperrt)'}</span>
+            <span class="badge gold">${state.sessionTwoPlayerMode ? 'Duell-Runde' : 'Solo-Runde'}</span>
           </div>
           <h1>${s.title}</h1>
           <div class="dossier">
@@ -1073,16 +1082,11 @@
     }
 
     window.toggleTwoPlayer = () => {
+      if (state.view === 'scene') return;
       playSoftClick();
       save.twoPlayerMode = !save.twoPlayerMode;
       persistSave();
       showToast(save.twoPlayerMode ? '2-Spieler-Modus aktiviert' : '1-Spieler-Modus aktiviert');
-      render();
-    };
-    window.switchTurn = () => {
-      playSoftClick();
-      state.role = state.role === 'Gott' ? 'Mephisto' : 'Gott';
-      showToast(`Zug gewechselt: ${state.role}`);
       render();
     };
     window.toggleSound = () => {
@@ -1117,6 +1121,7 @@
     window.selectRole = (role) => {
       playSoftClick();
       state.role = role;
+      state.sessionTwoPlayerMode = Boolean(save.twoPlayerMode);
       state.usedGott = role === 'Gott';
       state.usedMephisto = role === 'Mephisto';
       state.sceneId = 'faust_pact';
@@ -1148,7 +1153,7 @@
       } else {
         state.sceneId = choice.next;
       }
-      if (state.view === 'scene' && save.twoPlayerMode) {
+      if (state.view === 'scene' && state.sessionTwoPlayerMode) {
         state.role = state.role === 'Gott' ? 'Mephisto' : 'Gott';
         if (state.role === 'Gott') state.usedGott = true;
         if (state.role === 'Mephisto') state.usedMephisto = true;
