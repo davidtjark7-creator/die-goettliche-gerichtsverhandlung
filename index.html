@@ -3,269 +3,716 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Faust – Das Jüngste Gericht</title>
+  <title>Die göttliche Gerichtsverhandlung</title>
   <style>
     :root {
-      --bg: #121013;
-      --panel: #1e1a20;
+      --bg: #100e12;
+      --panel: #1b171f;
+      --panel-2: #241f2a;
       --gold: #d4af37;
-      --crimson: #8b1e24;
-      --text: #eae6df;
-      --muted: #9e9689;
+      --crimson: #9e222a;
+      --grace: #4ca3c7;
+      --text: #ece7de;
+      --muted: #b5ada0;
+      --border: #433a4a;
     }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: 'Georgia', serif;
-      background-color: var(--bg);
+      background: radial-gradient(circle at top, #221b28 0%, var(--bg) 65%);
       color: var(--text);
+      min-height: 100vh;
       display: flex;
       justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      padding: 20px;
+      align-items: flex-start;
+      padding: 24px 16px;
     }
     .courtroom {
-      max-width: 760px;
+      max-width: 900px;
       width: 100%;
       background: var(--panel);
       border: 1px solid var(--gold);
-      border-radius: 10px;
-      padding: 32px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
     }
     header {
       display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #3a333d;
+      border-bottom: 1px solid var(--border);
       padding-bottom: 14px;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
     }
+    .brand {
+      font-family: system-ui, sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
     .badge {
       font-family: system-ui, sans-serif;
-      font-size: 0.78rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      font-size: 0.75rem;
       padding: 4px 10px;
-      border-radius: 4px;
-      background: #2c2630;
-      color: var(--gold);
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
     }
-    h1 {
-      margin: 0 0 12px;
-      font-size: 1.5rem;
-      color: var(--gold);
+    .badge.gold { color: var(--gold); border-color: var(--gold); }
+
+    /* Stimmungswaage */
+    .scale-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
     }
-    .dossier {
-      background: #f4eedf;
-      color: #241f1c;
-      padding: 16px 20px;
-      border-left: 4px solid var(--crimson);
-      border-radius: 4px;
-      margin: 18px 0;
-      font-family: 'Courier New', monospace;
-      font-size: 0.92rem;
-    }
-    .story {
-      line-height: 1.65;
-      font-size: 1.05rem;
-      margin-bottom: 24px;
-    }
-    .choices {
+    .scale-labels {
       display: flex;
-      flex-direction: column;
-      gap: 10px;
+      justify-content: space-between;
+      font-family: system-ui, sans-serif;
+      font-size: 0.8rem;
+      margin-bottom: 8px;
     }
-    button {
-      background: #2a242d;
+    .scale-track {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--grace) 0%, #3a3442 50%, var(--crimson) 100%);
+      overflow: visible;
+    }
+    .scale-marker {
+      position: absolute;
+      top: -4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid #100e12;
+      transform: translateX(-50%);
+      transition: left 0.35s ease;
+    }
+    .scale-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: system-ui, sans-serif;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    h1 { margin: 0 0 8px; font-size: 1.75rem; color: var(--gold); }
+    .subtitle { color: var(--muted); margin: 0 0 20px; line-height: 1.5; }
+
+    /* Hauptmenü */
+    .menu-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .primary-btn {
+      background: var(--gold);
+      color: #16120b;
+      border: none;
+      font-weight: 700;
+      padding: 14px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: system-ui, sans-serif;
+      font-size: 1rem;
+    }
+    .secondary-btn {
+      background: var(--panel-2);
       color: var(--text);
-      border: 1px solid #4d4352;
-      padding: 14px 18px;
+      border: 1px solid var(--border);
+      padding: 14px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: system-ui, sans-serif;
+      font-size: 0.95rem;
+    }
+
+    /* Rollenwahl */
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .role-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .role-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .role-card h3 { margin: 0 0 8px; color: var(--gold); }
+
+    /* Interaktive Akte */
+    .dossier {
+      background: #f3ecdc;
+      color: #211c19;
+      border-left: 5px solid var(--crimson);
       border-radius: 6px;
+      margin: 16px 0 20px;
+      overflow: hidden;
+    }
+    .dossier-tabs {
+      display: flex;
+      background: #e5dcc6;
+      border-bottom: 1px solid #cbbd9e;
+    }
+    .dossier-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #3a322c;
+      padding: 10px 12px;
+      font-family: system-ui, sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .dossier-tab.active { background: #f3ecdc; color: var(--crimson); box-shadow: inset 0 -2px 0 var(--crimson); }
+    .dossier-body { padding: 16px 20px; font-size: 0.95rem; line-height: 1.55; }
+    .quote {
+      font-style: italic;
+      border-left: 3px solid #6b5b4b;
+      padding-left: 12px;
+      margin: 10px 0 0;
+      color: #3b3129;
+    }
+
+    /* Dialog */
+    .dialogue { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+    .line {
+      background: var(--panel-2);
+      border-left: 3px solid var(--gold);
+      border-radius: 6px;
+      padding: 12px 16px;
+      line-height: 1.6;
+    }
+    .line.rebuttal {
+      border-left-color: var(--crimson);
+      background: #281c23;
+    }
+    .speaker {
+      display: block;
+      font-family: system-ui, sans-serif;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .consequence {
+      font-family: system-ui, sans-serif;
+      font-size: 0.86rem;
+      color: #e6d7a8;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+
+    /* Optionen */
+    .choices { display: flex; flex-direction: column; gap: 10px; }
+    .choice-btn {
+      background: #26202c;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 14px 18px;
+      border-radius: 8px;
+      text-align: left;
       font-family: 'Georgia', serif;
       font-size: 0.98rem;
-      text-align: left;
       cursor: pointer;
       transition: all 0.18s ease;
     }
-    button:hover {
-      border-color: var(--gold);
-      background: #362e3a;
-      transform: translateX(4px);
+    .choice-btn:hover { border-color: var(--gold); background: #332a3b; transform: translateX(4px); }
+
+    /* Enden-Übersicht */
+    .endings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
     }
-    .restart {
-      margin-top: 16px;
-      text-align: center;
-      border-color: var(--gold);
+    .ending-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .ending-card.unlocked { border-color: var(--gold); }
+    .tag {
+      display: inline-block;
+      font-family: system-ui, sans-serif;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      background: #362e3d;
       color: var(--gold);
     }
+    .tag.secret { background: #4a1922; color: #ffd4dc; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="courtroom">
     <header>
-      <span class="badge" id="act-label">Prolog</span>
-      <span class="badge" id="role-label">Rolle: Ungewählt</span>
+      <div class="brand">Die göttliche Gerichtsverhandlung</div>
+      <div class="badges">
+        <span class="badge gold" id="badge-act">Hauptmenü</span>
+        <span class="badge" id="badge-role">Rolle: –</span>
+        <span class="badge" id="badge-endings">Enden: 0 / 6</span>
+      </div>
     </header>
-    <h1 id="scene-title">Das Gericht nach dem Kerker</h1>
-    <div id="dossier-box" class="dossier" style="display: none;"></div>
-    <p id="story-text" class="story"></p>
-    <div id="choices-container" class="choices"></div>
+
+    <div class="scale-box" id="scale-box">
+      <div class="scale-labels">
+        <span>Gnade &amp; Erlösung</span>
+        <span>Stimmungswaage</span>
+        <span>Verdammnis &amp; Anklage</span>
+      </div>
+      <div class="scale-track">
+        <div class="scale-marker" id="scale-marker" style="left: 50%;"></div>
+      </div>
+      <div class="scale-meta">
+        <span id="meta-balance">Stand: Ausgeglichen (0)</span>
+        <span id="meta-flags">Enthüllungen: 0 | Opfer-Pfad: Nein</span>
+      </div>
+    </div>
+
+    <main id="app"></main>
   </div>
 
   <script>
+    const STORAGE_KEY = 'goettliche_gerichtsverhandlung_endings_v1';
+
+    const ENDINGS = [
+      {
+        id: 'canon',
+        title: 'Ende I: „Ist gerettet!“',
+        secret: false,
+        desc: 'Margarete wird durch Reue erlöst; Fausts Verfahren bleibt offen – sein Streben dauert an.'
+      },
+      {
+        id: 'hell',
+        title: 'Ende II: Triumph der Hölle',
+        secret: false,
+        desc: 'Die Waage kippt vollständig zur Verdammnis. Mephisto beansprucht die Wette als gewonnen.'
+      },
+      {
+        id: 'sacrifice',
+        title: 'Ende III: Buße statt Flucht',
+        secret: false,
+        desc: 'Faust übernimmt die Verantwortung für seine Schuld und steht für Margarete ein.'
+      },
+      {
+        id: 'earthly',
+        title: 'Ende IV: Irdisches Urteil',
+        secret: false,
+        desc: 'Das Tribunal verweist beide an Gewissen, Geschichte und menschliche Verantwortung.'
+      },
+      {
+        id: 'secret_mephisto',
+        title: 'Ende V: Der Ankläger im Dock',
+        secret: true,
+        desc: 'Durch lückenlose Akten-Enthüllungen wird Mephistos Manipulation selbst zum Prozessgegenstand.'
+      },
+      {
+        id: 'secret_mercy_pact',
+        title: 'Ende VI: Gnade gegen den Vertrag',
+        secret: true,
+        desc: 'Ein seltener Spruch: Selbst ein geschlossener Pakt wird durch radikale Reue durchbrochen.'
+      }
+    ];
+
     const state = {
-      role: null,      // 'gott' oder 'mephisto'
-      faustGuilt: 0,
-      gretchenGrace: 0
+      view: 'menu', // 'menu' | 'endings' | 'role' | 'scene' | 'ending'
+      role: null,
+      sceneId: null,
+      balance: 0,        // negativ = Gnade, positiv = Verdammnis
+      exposed: 0,        // Enthüllungen gegen Mephisto
+      sacrifice: false,  // Opferbereitschaft
+      lastConsequence: '',
+      lastRebuttal: null,
+      activeTab: 'summary',
+      unlocked: loadUnlocked()
     };
 
-    const scenes = {
-      start: {
-        act: 'Prolog',
-        title: 'Das Gericht nach dem Kerker',
-        text: 'Die Kerkertür fällt ins Schloss. „Sie ist gerichtet!“ hallt es von oben, „Ist gerettet!“ antwortet eine Stimme. Doch die Zeit friert ein. Bevor die Seelen geschieden werden, tritt das höchste Tribunal zusammen. Wähle deine Rolle:',
-        choices: [
-          {
-            label: 'Als GOTT (Der Herr) – Richter & Verteidiger der Gnade',
-            next: 'faust_intro',
-            effect: () => { state.role = 'Gott'; }
-          },
-          {
-            label: 'Als MEPHISTO – Zynischer Ankläger & Herr der Verträge',
-            next: 'faust_intro',
-            effect: () => { state.role = 'Mephisto'; }
-          }
-        ]
-      },
-
-      faust_intro: {
-        act: 'Akt I – Fall Faust',
-        title: 'Akte Nr. 1: Heinrich Faust',
-        dossier: 'AKTE: H. FAUST | VERGEHEN: Teufelspakt, fahrlässige Tötung (Mutter), Duellmord (Valentin), Verführung & Flucht.',
-        text: () => state.role === 'Gott'
-          ? 'Der Gerichtssaal ist in kaltes Licht getaucht. Mephisto schleudert dir die dicke Akte von Faust auf den Tisch: „Dein bester Knecht, Herr! Drei Leichen, ein gebrochenes Herz – und er ist geflohen. Was sagst du dazu?“'
-          : 'Du breitest die blutrote Akte von Faust auf dem Richtertisch aus. Der Herr blickt dich schweigend an. Es liegt an dir, mit welchem Vorwurf du die Verhandlung gegen deinen eigenen Vertragspartner eröffnest.',
-        choices: [
-          {
-            label: 'Den Fokus auf Fausts Reue und den „rechten Weg“ lenken.',
-            next: 'faust_valentin',
-            effect: () => { state.faustGuilt -= 1; }
-          },
-          {
-            label: 'Den Mord an Valentin und die Flucht aus dem Kerker anklagen.',
-            next: 'faust_valentin',
-            effect: () => { state.faustGuilt += 2; }
-          },
-          {
-            label: 'Die Frage aufwerfen, wer eigentlich den Pakt und die Tat gesteuert hat.',
-            next: 'faust_valentin',
-            effect: () => { state.faustGuilt += 0; }
-          }
-        ]
-      },
-
-      faust_valentin: {
-        act: 'Akt I – Fall Faust',
-        title: 'Zwischenspruch im Fall Faust',
-        dossier: 'BEWEISSTÜCK B: Das zerbrochene Schwert von Valentin & der Schlaftrunk-Flakon.',
-        text: 'Ein Flüstern geht durch den Saal. Faust selbst steht stumm in den Schatten. Wie fällst du dein Zwischenurteil über seine Schuld?',
-        choices: [
-          {
-            label: 'Vertagung: Fausts Fall ist noch nicht beendet – er muss weiterleben und büßen.',
-            next: 'gretchen_intro',
-            effect: () => { state.faustGuilt -= 1; }
-          },
-          {
-            label: 'Schuldspruch: Wer einen Unschuldigen aus Egoismus zerstört, hat keine Gnade verdient.',
-            next: 'gretchen_intro',
-            effect: () => { state.faustGuilt += 2; }
-          }
-        ]
-      },
-
-      gretchen_intro: {
-        act: 'Akt II – Fall Gretchen',
-        title: 'Akte Nr. 2: Margarete (Gretchen)',
-        dossier: 'AKTE: MARGARETE | VERGEHEN: Kindesmord im Wahn, Giftgabe an die Mutter, Verstoß gegen das Gesetz.',
-        text: 'Die erste Akte wird geschlossen. Nun wird eine schmale, nasse Akte hereingebracht. Gretchen kniet im Kerkerlicht, den Blick nach oben gerichtet.',
-        choices: [
-          {
-            label: '„Sie hat ihr Urteil auf Erden selbst angenommen – das beweist wahre Reue.“',
-            next: 'ending_check',
-            effect: () => { state.gretchenGrace += 2; }
-          },
-          {
-            label: '„Reue macht ein totes Kind nicht wieder lebendig. Gesetz ist Gesetz.“',
-            next: 'ending_check',
-            effect: () => { state.gretchenGrace -= 2; }
-          },
-          {
-            label: '„Sie war ein Opfer von Manipulation – die Hauptschuld liegt nicht bei ihr.“',
-            next: 'ending_check',
-            effect: () => { state.gretchenGrace += 1; }
-          }
-        ]
-      },
-
-      ending_check: {
-        act: 'Urteilsspruch',
-        title: () => {
-          if (state.gretchenGrace >= 1 && state.faustGuilt <= 0) return 'Ende I: „Ist gerettet!“ (Kanon)';
-          if (state.gretchenGrace < 0 && state.faustGuilt >= 2) return 'Ende II: Triumph der Hölle';
-          return 'Ende III: Die geteilte Gerechtigkeit';
-        },
-        text: () => {
-          if (state.gretchenGrace >= 1 && state.faustGuilt <= 0) {
-            return 'Ein Lichtstrahl durchbricht den Gerichtssaal. Gretchen wird freigesprochen und erlöst. Fausts Verfahren bleibt offen – er muss weiter durch die Welt irren, um zu beweisen, ob er die Wahrheit noch findet.';
-          }
-          if (state.gretchenGrace < 0 && state.faustGuilt >= 2) {
-            return 'Der Hammer fällt hart. Mephisto lächelt triumphierend: Beide Urteile lauten auf schuldig. Die Wette scheint verloren – die Menschheit zerbricht an ihrer eigenen Freiheit.';
-          }
-          return 'Das Tribunal ringt lange um ein Urteil. Am Ende wird klar: Kein einfacher Spruch wird diesem Fall gerecht. Gretchen wird von himmlischer Hand getröstet, während Faust die volle Last seiner Verantwortung allein auf Erden tragen muss.';
-        },
-        choices: [
-          { label: 'Nochmal spielen (andere Rolle oder Optionen testen)', next: 'start', isRestart: true }
-        ]
+    function loadUnlocked() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        return [];
       }
-    };
-
-    function renderScene(sceneId) {
-      const scene = scenes[sceneId];
-      if (sceneId === 'start') {
-        state.role = null;
-        state.faustGuilt = 0;
-        state.gretchenGrace = 0;
-      }
-
-      document.getElementById('act-label').textContent = scene.act;
-      document.getElementById('role-label').textContent = `Rolle: ${state.role || 'Ungewählt'}`;
-      document.getElementById('scene-title').textContent = typeof scene.title === 'function' ? scene.title() : scene.title;
-      document.getElementById('story-text').textContent = typeof scene.text === 'function' ? scene.text() : scene.text;
-
-      const dossierBox = document.getElementById('dossier-box');
-      if (scene.dossier) {
-        dossierBox.style.display = 'block';
-        dossierBox.textContent = scene.dossier;
-      } else {
-        dossierBox.style.display = 'none';
-      }
-
-      const choicesContainer = document.getElementById('choices-container');
-      choicesContainer.innerHTML = '';
-      scene.choices.forEach(choice => {
-        const btn = document.createElement('button');
-        btn.textContent = choice.label;
-        if (choice.isRestart) btn.className = 'restart';
-        btn.onclick = () => {
-          if (choice.effect) choice.effect();
-          renderScene(choice.next);
-        };
-        choicesContainer.appendChild(btn);
-      });
     }
 
-    renderScene('start');
+    function saveEnding(id) {
+      if (!state.unlocked.includes(id)) {
+        state.unlocked.push(id);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.unlocked));
+        } catch {}
+      }
+    }
+
+    const SCENES = {
+      faust_1: {
+        act: 'Akt I – Heinrich Faust',
+        title: 'Akte I-A: Pakt, Wissenstrieb & Wette',
+        dossier: {
+          summary: 'Vertrag mit Mephisto, Missachtung von Grenzen, Versuchung durch Macht und Erkenntnis.',
+          evidence: 'Unterschriebene Pakt-Urkunde, Protokolle aus Studierzimmer und Hexenküche.',
+          quote: '„Ein guter Mensch, in seinem dunklen Drange, / Ist sich des rechten Weges wohl bewusst.“ (Prolog im Himmel)'
+        },
+        dialogue: (role) => [
+          { speaker: 'Gerichtsschreiber', text: 'Die Zeit nach der Kerkerszene steht still. Erste Akte aufgerufen: Heinrich Faust.' },
+          role === 'Gott'
+            ? { speaker: 'Mephisto', text: 'Na, Herr? Dein „guter Mensch“ hat den Kerker lieber von außen gesehen. Soll ich die Rechnung vorlesen?' }
+            : { speaker: 'Gott', text: 'Du hast ihn geführt, Mephisto – doch auch er hat seine Hand ausgestreckt. Wie lautet deine Anklage?' }
+        ],
+        choices: [
+          {
+            label: 'Auf Fausts Streben verweisen: Irrtum gehört zum Erkenntnisweg.',
+            delta: -2,
+            expose: 0,
+            sacrifice: false,
+            consequence: 'Die Stimmungswaage neigt sich zur Gnade – Mephisto wirkt gereizt.',
+            rebuttal: { speaker: 'Gegenstimme', text: '„Streben? Das klingt nach Ausrede für jedes verbrannte Leben!“' },
+            next: 'faust_2'
+          },
+          {
+            label: 'Den Pakt als Schuldbekenntnis werten: Wer verpfändet, hat verwirkt.',
+            delta: 3,
+            expose: 0,
+            sacrifice: false,
+            consequence: 'Die Anklage gewinnt Gewicht; die Waage schlägt Richtung Verdammnis aus.',
+            rebuttal: { speaker: 'Gegenstimme', text: '„Endlich ein Satz mit Zähnen. Der Vertrag ist bindend!“' },
+            next: 'faust_2'
+          },
+          {
+            label: 'Akten-Widerspruch prüfen: Wer hat den Pakt wirklich erzwungen?',
+            delta: -1,
+            expose: 2,
+            sacrifice: false,
+            consequence: 'Enthüllung +2: Ein Randvermerk im Vertrag rückt Mephisto ins Licht.',
+            rebuttal: { speaker: 'Gegenstimme', text: '„Halt – diese Fußnote gehört nicht in die Verhandlung!“' },
+            next: 'faust_2'
+          }
+        ]
+      },
+
+      faust_2: {
+        act: 'Akt I – Heinrich Faust',
+        title: 'Akte I-B: Mutter, Valentin & Flucht aus dem Kerker',
+        dossier: {
+          summary: 'Tödlicher Schlaftrunk für Gretchens Mutter, Duell-Tötung von Bruder Valentin, Flucht vor der Rettung.',
+          evidence: 'Zerbrochenes Schwert Valentins, Flakon-Rückstände, Zeugenaussage vor der Kerkerzelle.',
+          quote: '„Mein Busen schlägt, ich schaudre, wirft den Blick / Auf die Verwirrung, die mich hier umringt.“'
+        },
+        dialogue: (role) => [
+          { speaker: 'Gerichtsschreiber', text: 'Zusatzakte: Drei zerstörte Existenzen im Umfeld von Margarete.' },
+          role === 'Gott'
+            ? { speaker: 'Mephisto', text: 'Das Schwert führte seine Hand, den Schlaftrunk gab er ihr. Wo bleibt dein Erbarmen?' }
+            : { speaker: 'Gott', text: 'Er floh aus dem Kerker – aber hörst du, wie sehr ihn die Tat zerreißt?' }
+        ],
+        choices: [
+          {
+            label: '„Er muss im Kerker bleiben und für Margarete einstehen – keine Flucht!“',
+            delta: -1,
+            expose: 0,
+            sacrifice: true,
+            consequence: 'Opfer-Pfad aktiviert: Fausts Verantwortung wird neu gewichtet.',
+            rebuttal: { speaker: 'Gegenstimme', text: '„Ein Held aus dem Lehnstuhl des Himmels – mal sehen, ob er bleibt.“' },
+            next: 'gretchen_1'
+          },
+          {
+            label: '„Blutschuld bleibt Blutschuld. Kein Streben löscht Valentin aus.“',
+            delta: 3,
+            expose: 0,
+            sacrifice: false,
+            consequence: 'Schwere Belastung: Die Waage sinkt tief in Richtung Verdammnis.',
+            rebuttal: { speaker: 'Gegenstimme', text: '„So mag ich das Gericht: kalt, klar und gnadenlos.“' },
+            next: 'gretchen_1'
+          },
+          {
+            label: '„Vertagt das Urteil – sein Weg ist noch nicht vollendet.“',
+            delta: -2,
+            expose: 1,
+            sacrifice: false,
+            consequence: 'Enthüllung +1: Das Verfahren bleibt offen; Mephisto verliert Tempo.',
+            rebuttal: { speaker: 'Gegenstimme', text: '„Wieder ein Aufschub! Wie bequem.“' },
+            next: 'gretchen_1'
+          }
+        ]
+      },
+
+      gretchen_1: {
+        act: 'Akt II – Margarete (Gretchen)',
+        title: 'Akte II-A: Kindesmord im Wahn & Giftgabe an die Mutter',
+        dossier: {
+          summary: 'Präzise Anklagepunkte: Tötung des Neugeborenen im Ausnahmezustand, Mitverantwortung am Tod der Mutter durch den Schlaftrunk, Verweigerung der Flucht.',
+          evidence: 'Kerkerprotokoll, Urteil der weltlichen Gerichtsbarkeit, Gebet der Angeklagten.',
+          quote: '„Gericht Gottes! Dir hab ich mich übergeben!“ (Kerker)'
+        },
+        dialogue: (role) => [
+          { speaker: 'Gerichtsschreiber', text: 'Zweite Verhandlung: Margarete. Sie kniet still und weigert sich, mit dem Teufel zu fliehen.' },
+          role === 'Gott'
+            ? { speaker: 'Mephisto', text: 'Sie hat ihr Kind getötet und das Beil der Menschen akzeptiert. Gnade wäre ein Skandal.' }
+            : { speaker: 'Gott', text: 'Sie flieht nicht vor der Strafe – sie sucht Vergebung, nicht den Ausgang.' }
+        ],
+        choices: [
+          {
+            label: '„Ihre Reue ist echt – sie nimmt das Urteil an, statt zu fliehen.“',
+            delta: -4,
+            expose: 0,
+            sacrifice: false,
+            consequence: 'Starke Gegenbewegung zur Gnade: Das Kerker-Gebet wiegt schwer.',
+            rebuttal: { speaker: 'Gegenstimme', text: '„Reue macht ein totes Kind nicht ungeschehen!“' },
+            next: 'gretchen_2'
+          },
+          {
+            label: '„Die Akte zeigt Manipulation: Wer hat sie in diese Verzweiflung getrieben?“',
+            delta: -2,
+            expose: 2,
+            sacrifice: false,
+            consequence: 'Enthüllung +2: Die Mitverantwortung der Verführer wird aktenkundig.',
+            rebuttal: { speaker: 'Gegenstimme', text: '„Einspruch! Das war ihr eigener Entschluss!“' },
+            next: 'gretchen_2'
+          },
+          {
+            label: '„Kindesmord und Gift bleiben unverzeihlich – das Urteil steht.“',
+            delta: 4,
+            expose: 0,
+            sacrifice: false,
+            consequence: 'Verdammnis-Druck steigt massiv – die Waage kippt fast vollständig.',
+            rebuttal: { speaker: 'Gegenstimme', text: '„Endlich spricht jemand die Wahrheit über den Kerker aus.“' },
+            next: 'gretchen_2'
+          }
+        ]
+      },
+
+      gretchen_2: {
+        act: 'Akt II – Margarete (Gretchen)',
+        title: 'Akte II-B: Gesellschaftliche Ächtung & Schlusswort',
+        dossier: {
+          summary: 'Öffentliche Verurteilung durch Nachbarschaft und Kirche, Verlust von Ehre und Schutz, letztes Wort vor dem Spruch.',
+          evidence: 'Dom-Szene, Auszug aus dem Kerker-Dialog.',
+          quote: '„Wer immer strebend sich bemüht, / Den können wir erlösen.“'
+        },
+        dialogue: () => [
+          { speaker: 'Gerichtsschreiber', text: 'Letzte Frage vor dem Urteil: Wie soll das Tribunal die Akten schließen?' }
+        ],
+        choices: [
+          {
+            label: 'Schlussplädoyer halten und das Urteil verkünden.',
+            delta: 0,
+            expose: 0,
+            sacrifice: false,
+            consequence: 'Die Glocken läuten – das Gericht fällt seinen Spruch.',
+            rebuttal: null,
+            next: 'ENDING'
+          }
+        ]
+      }
+    };
+
+    function resolveEnding() {
+      if (state.exposed >= 4) {
+        return ENDINGS[4]; // secret_mephisto
+      }
+      if (state.sacrifice && state.exposed >= 2 && state.balance <= 1) {
+        return ENDINGS[5]; // secret_mercy_pact
+      }
+      if (state.sacrifice && state.balance >= -2 && state.balance <= 3) {
+        return ENDINGS[2]; // sacrifice
+      }
+      if (state.balance <= -3) {
+        return ENDINGS[0]; // canon
+      }
+      if (state.balance >= 4) {
+        return ENDINGS[1]; // hell
+      }
+      return ENDINGS[3]; // earthly
+    }
+
+    function updateChrome() {
+      const clamped = Math.max(-10, Math.min(10, state.balance));
+      const pct = ((clamped + 10) / 20) * 100;
+      document.getElementById('scale-marker').style.left = `${pct}%`;
+
+      const label = state.balance < 0 ? `Gnade (${state.balance})` : state.balance > 0 ? `Verdammnis (+${state.balance})` : 'Ausgeglichen (0)';
+      document.getElementById('meta-balance').textContent = `Stand: ${label}`;
+      document.getElementById('meta-flags').textContent = `Enthüllungen: ${state.exposed} | Opfer-Pfad: ${state.sacrifice ? 'Ja' : 'Nein'}`;
+
+      document.getElementById('badge-role').textContent = `Rolle: ${state.role || '–'}`;
+      document.getElementById('badge-endings').textContent = `Enden: ${state.unlocked.length} / ${ENDINGS.length}`;
+
+      const actMap = {
+        menu: 'Hauptmenü',
+        endings: 'Enden-Übersicht',
+        role: 'Rollenwahl',
+        scene: SCENES[state.sceneId]?.act || 'Verhandlung',
+        ending: 'Urteilsspruch'
+      };
+      document.getElementById('badge-act').textContent = actMap[state.view];
+    }
+
+    function render() {
+      updateChrome();
+      const app = document.getElementById('app');
+
+      if (state.view === 'menu') {
+        app.innerHTML = `
+          <h1>Die göttliche Gerichtsverhandlung</h1>
+          <p class="subtitle">
+            Interaktives Gerichtsdrama im Anschluss an Goethes <em>Faust I</em> (Kapitel <em>Kerker</em>).
+            Verhandle zuerst die Akten von Heinrich Faust, danach die von Margarete – mit spürbaren Folgen und 6 Endungen.
+          </p>
+          <div class="menu-actions">
+            <button class="primary-btn" onclick="startRoleSelect()">Spiel starten &amp; Rolle wählen</button>
+            <button class="secondary-btn" onclick="openEndings()">Enden-Übersicht (${state.unlocked.length}/${ENDINGS.length})</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.view === 'endings') {
+        app.innerHTML = `
+          <h1>Enden-Übersicht</h1>
+          <p class="subtitle">Geheime Enden sind bis zur Freischaltung als <strong>Geheim</strong> gekennzeichnet.</p>
+          <div class="endings-grid">
+            ${ENDINGS.map(e => {
+              const found = state.unlocked.includes(e.id);
+              const tag = e.secret && !found ? '<span class="tag secret">Geheim</span>' : `<span class="tag">${e.secret ? 'Geheim · Freigeschaltet' : 'Regulär'}</span>`;
+              const title = e.secret && !found ? '??? (Geheimes Ende)' : e.title;
+              const desc = e.secret && !found ? 'Noch nicht entdeckt. Prüfe Akten-Widersprüche und Konsequenzen.' : e.desc;
+              return `<div class="ending-card ${found ? 'unlocked' : ''}">${tag}<h3>${title}</h3><p>${desc}</p></div>`;
+            }).join('')}
+          </div>
+          <div class="menu-actions" style="margin-top:20px;">
+            <button class="primary-btn" onclick="goMenu()">Zurück zum Hauptmenü</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.view === 'role') {
+        app.innerHTML = `
+          <h1>Rolle wählen</h1>
+          <p class="subtitle">Aus welcher Perspektive betrittst du den Gerichtssaal?</p>
+          <div class="role-grid">
+            <button class="role-card" onclick="selectRole('Gott')">
+              <h3>Gott (Der Herr)</h3>
+              <p>Prüft Reue, Streben und Gnade – muss sich aber scharfen Anklagen stellen.</p>
+            </button>
+            <button class="role-card" onclick="selectRole('Mephisto')">
+              <h3>Mephisto</h3>
+              <p>Zynischer Ankläger und Vertragskenner – will die Wette um jeden Preis gewinnen.</p>
+            </button>
+          </div>
+          <button class="secondary-btn" onclick="goMenu()">Zurück zum Hauptmenü</button>
+        `;
+        return;
+      }
+
+      if (state.view === 'scene') {
+        const s = SCENES[state.sceneId];
+        const lines = s.dialogue(state.role);
+        const tabText = s.dossier[state.activeTab];
+        app.innerHTML = `
+          <h1>${s.title}</h1>
+          <div class="dossier">
+            <div class="dossier-tabs">
+              <button class="dossier-tab ${state.activeTab === 'summary' ? 'active' : ''}" onclick="setTab('summary')">Aktenlage</button>
+              <button class="dossier-tab ${state.activeTab === 'evidence' ? 'active' : ''}" onclick="setTab('evidence')">Beweise</button>
+              <button class="dossier-tab ${state.activeTab === 'quote' ? 'active' : ''}" onclick="setTab('quote')">Originalzitat</button>
+            </div>
+            <div class="dossier-body">
+              ${state.activeTab === 'quote' ? `<div class="quote">${tabText}</div>` : tabText}
+            </div>
+          </div>
+
+          ${state.lastConsequence ? `<div class="consequence"><strong>Konsequenz:</strong> ${state.lastConsequence}</div>` : ''}
+
+          <div class="dialogue">
+            ${lines.map(l => `<div class="line"><span class="speaker">${l.speaker}</span>${l.text}</div>`).join('')}
+            ${state.lastRebuttal ? `<div class="line rebuttal"><span class="speaker">${state.lastRebuttal.speaker}</span>${state.lastRebuttal.text}</div>` : ''}
+          </div>
+
+          <div class="choices">
+            ${s.choices.map((c, idx) => `<button class="choice-btn" onclick="choose(${idx})">${c.label}</button>`).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      if (state.view === 'ending') {
+        const ending = resolveEnding();
+        saveEnding(ending.id);
+        updateChrome();
+        app.innerHTML = `
+          <span class="tag ${ending.secret ? 'secret' : ''}">${ending.secret ? 'Geheimes Ende freigeschaltet' : 'Urteilsspruch'}</span>
+          <h1>${ending.title}</h1>
+          <p class="subtitle" style="color:var(--text);font-size:1.08rem;">${ending.desc}</p>
+          <div class="menu-actions">
+            <button class="primary-btn" onclick="startRoleSelect()">Nochmal spielen</button>
+            <button class="secondary-btn" onclick="openEndings()">Alle Enden ansehen</button>
+            <button class="secondary-btn" onclick="goMenu()">Hauptmenü</button>
+          </div>
+        `;
+      }
+    }
+
+    window.goMenu = () => { state.view = 'menu'; render(); };
+    window.openEndings = () => { state.view = 'endings'; render(); };
+    window.startRoleSelect = () => {
+      state.balance = 0;
+      state.exposed = 0;
+      state.sacrifice = false;
+      state.lastConsequence = '';
+      state.lastRebuttal = null;
+      state.view = 'role';
+      render();
+    };
+    window.selectRole = (role) => {
+      state.role = role;
+      state.sceneId = 'faust_1';
+      state.activeTab = 'summary';
+      state.view = 'scene';
+      render();
+    };
+    window.setTab = (tab) => { state.activeTab = tab; render(); };
+    window.choose = (idx) => {
+      const choice = SCENES[state.sceneId].choices[idx];
+      state.balance += choice.delta;
+      state.exposed += choice.expose;
+      if (choice.sacrifice) state.sacrifice = true;
+      state.lastConsequence = choice.consequence;
+      state.lastRebuttal = choice.rebuttal;
+      state.activeTab = 'summary';
+      if (choice.next === 'ENDING') {
+        state.view = 'ending';
+      } else {
+        state.sceneId = choice.next;
+      }
+      render();
+    };
+
+    render();
   </script>
 </body>
 </html>
