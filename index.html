@@ -461,7 +461,7 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    const SAVE_KEY = 'goettliche_gerichtsverhandlung_v12';
+    const SAVE_KEY = 'goettliche_gerichtsverhandlung_v13';
 
     const DEFAULT_SAVE = {
       points: 0,
@@ -571,7 +571,7 @@
       { id: 'theme_torch', type: 'theme', themeClass: 'theme-torch', title: 'Design: Kerkerfackel', desc: 'Warmes Fackellicht im Stil der Kerkerszene.', cost: 25 },
       { id: 'theme_heaven', type: 'theme', themeClass: 'theme-heaven', title: 'Design: Goldener Himmel', desc: 'Helleres, feierliches Tribunal-Ambiente mit hohem Kontrast.', cost: 35 },
       { id: 'theme_inferno', type: 'theme', themeClass: 'theme-inferno', title: 'Design: Höllenfeuer', desc: 'Dunkles Karmesinrot für die Anklagebank.', cost: 35 },
-      { id: 'hint_secret_5', type: 'hint', title: 'Hinweis: Geheimes Ende V', desc: 'Zeigt in der Enden-Übersicht den Weg zur Gegenklage.', cost: 20, hintText: 'Prüfe in Akt I den Pakt kritisch, öffne die Akte Valentin (nach Marthens Garten) und stelle die Verführung im Kerker bloß.' },
+      { id: 'hint_secret_5', type: 'hint', title: 'Hinweis: Geheimes Ende V', desc: 'Zeigt in der Enden-Übersicht den Weg zur Gegenklage.', cost: 20, hintText: 'Prüfe in Akt I die Wette und den Pakt kritisch, öffne die Akte Valentin (nach Marthens Garten) und stelle die Verführung im Kerker bloß.' },
       { id: 'hint_secret_6', type: 'hint', title: 'Hinweis: Geheimes Ende VI', desc: 'Zeigt in der Enden-Übersicht den Weg zu „Buße bricht den Pakt“.', cost: 20, hintText: 'Verpflichte Faust im Kerker-Wendepunkt zum Bleiben statt zur Flucht und führe Margarete zur Gnade.' }
     ];
 
@@ -591,7 +591,7 @@
         secret: false,
         paragraphs: [
           'Beide Waagen schlagen tief zur Verdammnis aus. Mephistopheles hebt die Hand: „Her zu mir!“',
-          'Der Vertrag greift ohne Gnade. Weder Faust noch Margarete finden im Tribunal einen Ausweg – die Wette aus dem Prolog endet mit einem harten Sieg der Kälte.'
+          'Der Pakt greift ohne Gnade. Weder Faust noch Margarete finden im Tribunal einen Ausweg – die Wette aus dem Prolog endet mit einem harten Sieg der Kälte.'
         ]
       },
       split_mercy: {
@@ -625,7 +625,7 @@
         title: 'Ende VI: Buße bricht den Pakt',
         secret: true,
         paragraphs: [
-          'Faust verweigert die Flucht und übernimmt Verantwortung für seine Verstrickung. Dadurch verliert der Vertrag seine Durchschlagskraft, während Margarete Erlösung findet.'
+          'Faust verweigert die Flucht und übernimmt Verantwortung für seine Verstrickung. Dadurch verliert der Pakt seine Durchschlagskraft, während Margarete Erlösung findet.'
         ]
       }
     };
@@ -686,29 +686,29 @@
     const SCENES = {
       faust_pact: {
         act: 'Akt I – Heinrich Faust',
-        title: 'Die Eröffnung: Pakt und Wette',
+        title: 'Die Eröffnung: Wette und Pakt',
         dossier: {
-          summary: 'Nach der Kerkerszene wird zuerst Heinrich Faust verhandelt: Pakt, Maßlosigkeit und die Frage nach seinem Streben.',
-          evidence: 'Pakt-Urkunde; Protokoll der Wette aus dem Prolog im Himmel.',
+          summary: 'Nach der Kerkerszene wird zuerst Heinrich Faust verhandelt: die Wette aus dem Prolog im Himmel, der Pakt aus dem Studierzimmer (ohne juristische Urkunde bei Goethe) und die Frage nach seinem Streben.',
+          evidence: 'Wette aus dem Prolog im Himmel; Pakt-Szene (Studierzimmer, Blutstropfen-Abmachung).',
           quote: '„Ein guter Mensch, in seinem dunklen Drange, / Ist sich des rechten Weges wohl bewusst.“'
         },
         dialogue: (role) => role === 'Gott'
           ? [
               { speaker: 'Gerichtsschreiber', text: 'Das Tribunal ruft Heinrich Faust auf.' },
-              { speaker: 'Mephistopheles', text: 'Dein „guter Mensch“ hat den Kerker im Stich gelassen, Herr. Soll ich den Vertrag vorlesen?' }
+              { speaker: 'Mephistopheles', text: 'Dein „guter Mensch“ hat den Kerker im Stich gelassen, Herr. Soll ich den Pakt anführen?' }
             ]
           : [
               { speaker: 'Gerichtsschreiber', text: 'Das Tribunal ruft Heinrich Faust auf.' },
-              { speaker: 'Gott', text: 'Du hast seinen Weg begleitet, Mephistopheles. Doch ein Vertrag tilgt kein Gewissen.' }
+              { speaker: 'Gott', text: 'Du hast seinen Weg begleitet, Mephistopheles. Doch ein Pakt tilgt kein Gewissen.' }
             ],
         choices: (role) => role === 'Gott'
           ? [
               { label: 'Mutter-Akte prüfen (Marthens Garten): Wie kam es zum Schlaftrunk?', faustDelta: 1, gretchenDelta: 0, expose: 0, consequence: 'Fokus auf Schlaftrunk & Mutter.', rebuttal: { speaker: 'Mephistopheles', text: '„Sehr gern – das Fläschchen war ein Meisterstück.“' }, next: 'branch_mother' },
-              { label: 'Vertrags-Klausel anfechten: Verführung hebt den Anspruch auf.', faustDelta: -2, gretchenDelta: 0, expose: 2, consequence: 'Druck auf Mephistopheles steigt.', rebuttal: { speaker: 'Mephistopheles', text: '„Du willst die Regeln mitten im Spiel ändern?“' }, next: 'branch_mother' },
+              { label: 'Wette und Pakt anfechten: Verführung hebt den Anspruch auf.', faustDelta: -2, gretchenDelta: 0, expose: 2, consequence: 'Druck auf Mephistopheles steigt.', rebuttal: { speaker: 'Mephistopheles', text: '„Du willst die Regeln mitten im Spiel ändern?“' }, next: 'branch_mother' },
               { label: 'Direkt auf die spätere Nacht vor Gretchens Tür (Valentin) verweisen.', faustDelta: 1, gretchenDelta: 0, expose: 1, consequence: 'Fokus auf Valentin & Duell.', rebuttal: { speaker: 'Mephistopheles', text: '„Ein wenig Nachhilfe schadet keinem Drama.“' }, next: 'branch_valentin' }
             ]
           : [
-              { label: 'Auf den Wortlaut pochen: „Unterschrift bleibt Unterschrift – der Anspruch steht!“', faustDelta: 3, gretchenDelta: 0, expose: 0, consequence: 'Vertragslinie verhärtet sich.', rebuttal: { speaker: 'Gott', text: '„Buchstaben allein ersetzen kein Urteil.“' }, next: 'branch_mother' },
+              { label: 'Auf Wette und Pakt pochen: „Abmachung bleibt Abmachung – der Anspruch steht!“', faustDelta: 3, gretchenDelta: 0, expose: 0, consequence: 'Paktlinie verhärtet sich.', rebuttal: { speaker: 'Gott', text: '„Worte allein ersetzen kein Urteil.“' }, next: 'branch_mother' },
               { label: 'Erbarmungslos sezierend: „Nutzt seine Schwäche – er hat die Mutter vergiftet.“', faustDelta: 2, gretchenDelta: 2, expose: 0, consequence: 'Beide Waagen sinken zur Verdammnis.', rebuttal: { speaker: 'Gott', text: '„Du spielst mit ihrem Leid wie mit Würfeln.“' }, next: 'branch_mother' }
             ]
       },
@@ -750,7 +750,7 @@
               { label: 'Faust für den tödlichen Stoß belasten.', faustDelta: 3, gretchenDelta: 0, expose: 0, consequence: 'Fausts Waage sinkt.', rebuttal: { speaker: 'Mephistopheles', text: '„Genau so.“' }, next: 'faust_kerker_choice' }
             ]
           : [
-              { label: 'Auf den Ehrenkodex verweisen: „Er hat sich im Duell verteidigt.“', faustDelta: -1, gretchenDelta: 1, expose: 0, consequence: 'Vertragstaktik.', rebuttal: { speaker: 'Gott', text: '„Kein Duell heilt den Riss.“' }, next: 'faust_kerker_choice' },
+              { label: 'Auf den Ehrenkodex verweisen: „Er hat sich im Duell verteidigt.“', faustDelta: -1, gretchenDelta: 1, expose: 0, consequence: 'Pakttaktik.', rebuttal: { speaker: 'Gott', text: '„Kein Duell heilt den Riss.“' }, next: 'faust_kerker_choice' },
               { label: 'Blut als Pfand fordern: „Wer tötet, gehört mir.“', faustDelta: 3, gretchenDelta: 0, expose: 0, consequence: 'Anklage verschärft.', rebuttal: { speaker: 'Gott', text: '„Du forderst nur den Preis.“' }, next: 'faust_kerker_choice' }
             ]
       },
@@ -769,7 +769,7 @@
               { label: 'Flucht als offene Prüfung werten.', faustDelta: 2, gretchenDelta: 0, expose: 0, consequence: 'Faust bleibt belastet.', rebuttal: { speaker: 'Mephistopheles', text: '„Dann läuft er weiter.“' }, next: 'gretchen_main' }
             ]
           : [
-              { label: 'Den Ausgang erzwingen: „Fort mit ihm – der Vertrag ruft!“', faustDelta: 3, gretchenDelta: 0, expose: 0, consequence: 'Höllenlinie gestärkt.', rebuttal: { speaker: 'Gott', text: '„Du fürchtest sein Innehalten.“' }, next: 'gretchen_main' },
+              { label: 'Den Ausgang erzwingen: „Fort mit ihm – der Pakt ruft!“', faustDelta: 3, gretchenDelta: 0, expose: 0, consequence: 'Höllenlinie gestärkt.', rebuttal: { speaker: 'Gott', text: '„Du fürchtest sein Innehalten.“' }, next: 'gretchen_main' },
               { label: 'Zynische Buße: „Soll er doch im Kerker bleiben – mal sehen, wie lange.“', faustDelta: -1, gretchenDelta: -1, expose: 0, standsGround: true, consequence: 'Unerwartete Prüfung.', rebuttal: { speaker: 'Gott', text: '„Selbst dein Spott öffnet eine Tür.“' }, next: 'gretchen_main' }
             ]
       },
@@ -902,9 +902,9 @@
         app.innerHTML = `
           <h1>Quellen &amp; Reflexion</h1>
           <div class="note-box">
-            <p><strong>Textgrundlage:</strong> Johann Wolfgang von Goethe, <em>Faust. Der Tragödie erster Teil</em> – insbesondere die Motive aus <em>Prolog im Himmel</em> (Wette), <em>Marthens Garten</em> (Schlaftrunk), <em>Nacht. Straße vor Gretchens Türe</em> (Valentin, erst nach <em>Marthens Garten</em>) und <em>Kerker</em> („Sie ist gerichtet!“ / „Ist gerettet!“).</p>
+            <p><strong>Textgrundlage:</strong> Johann Wolfgang von Goethe, <em>Faust. Der Tragödie erster Teil</em> – insbesondere die Motive aus <em>Prolog im Himmel</em> (Wette), <em>Studierzimmer</em> (Pakt), <em>Marthens Garten</em> (Schlaftrunk), <em>Nacht. Straße vor Gretchens Türe</em> (Valentin, erst nach <em>Marthens Garten</em>) und <em>Kerker</em> („Sie ist gerichtet!“ / „Ist gerettet!“).</p>
             <p><strong>Abgrenzung zu Faust II:</strong> Eine endgültige Rettung Fausts gehört in den Schluss von <em>Faust II</em> und wird im Spiel bewusst nicht als gesicherter Fakt vorweggenommen.</p>
-            <p><strong>Einordnung:</strong> Kein Ende ist im strengen Sinn textnah. Die Enden I–VI machen sichtbar, welche Kriterien (Vertrag, Schuld, Reue, Verführung) ein Urteil prägen.</p>
+            <p><strong>Einordnung:</strong> Kein Ende ist im strengen Sinn textnah. Die Enden I–VI machen sichtbar, welche Kriterien (Wette, Pakt, Schuld, Reue, Verführung) ein Urteil prägen.</p>
           </div>
           <div class="menu-actions"><button class="primary-btn" onclick="goMenu()">Hauptmenü</button></div>
         `;
@@ -1003,7 +1003,7 @@
           </div>
           <div class="role-grid">
             <button class="role-card" onclick="selectRole('Gott')"><h3>${save.twoPlayerMode ? 'Starten: Gott beginnt' : 'Solo: Gott (Der Herr)'}</h3><p>Prüft Streben, Reue und Gnade.</p></button>
-            <button class="role-card" onclick="selectRole('Mephisto')"><h3>${save.twoPlayerMode ? 'Starten: Mephisto beginnt' : 'Solo: Mephisto'}</h3><p>Argumentiert über Verträge, Lücken und Wetteinsatz.</p></button>
+            <button class="role-card" onclick="selectRole('Mephisto')"><h3>${save.twoPlayerMode ? 'Starten: Mephisto beginnt' : 'Solo: Mephisto'}</h3><p>Argumentiert über Wette, Pakt, Lücken und Einsatz.</p></button>
           </div>
           <button class="secondary-btn" onclick="goMenu()">Zurück zum Hauptmenü</button>
         `;
