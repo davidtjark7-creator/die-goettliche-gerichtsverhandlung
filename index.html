@@ -114,6 +114,36 @@
       border-color: #ff4d4d;
       background: rgba(255, 77, 77, 0.14);
       font-weight: 700;
+      cursor: pointer;
+    }
+    .badge.cheater:hover {
+      background: rgba(255, 77, 77, 0.26);
+    }
+    .cheater-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: rgba(168, 36, 45, 0.22);
+      border: 1px solid #ff4d4d;
+      border-left: 5px solid #ff4d4d;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      color: #ff6b6b;
+      font-size: 0.96rem;
+      line-height: 1.5;
+    }
+    .cheater-close {
+      background: transparent;
+      color: #ff6b6b;
+      border: 1px solid #ff4d4d;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-family: system-ui, sans-serif;
+      font-size: 0.78rem;
+      cursor: pointer;
+      flex-shrink: 0;
     }
     .toggle-btn {
       font-family: system-ui, sans-serif;
@@ -426,13 +456,18 @@
       <div class="brand">Die göttliche Gerichtsverhandlung</div>
       <div class="badges">
         <button class="toggle-btn" id="btn-mode" onclick="toggleTwoPlayer()">Modus: 1P Solo</button>
-        <span class="badge cheater hidden" id="badge-cheater">Schummler</span>
+        <button type="button" class="badge cheater hidden" id="badge-cheater" onclick="toggleCheaterMessage()" title="Nachricht anzeigen">Schummler</button>
         <button class="toggle-btn" id="btn-sound" onclick="toggleSound()">Ton: Aus</button>
         <span class="badge gold" id="badge-act">Hauptmenü</span>
         <span class="badge" id="badge-role">Am Zug: –</span>
         <span class="badge points" id="badge-points">0 Punkte</span>
       </div>
     </header>
+
+    <div class="cheater-banner hidden" id="cheater-banner" role="alert">
+      <span>Du bist nicht besser als Faust! Du lässt dich von deiner Gier in den Wahnsinn treiben, obwohl du es auch ohne den Teufel geschafft hättest...</span>
+      <button type="button" class="cheater-close" onclick="toggleCheaterMessage()">Schließen</button>
+    </div>
 
     <div class="scales-grid hidden" id="scales-grid">
       <div class="scale-box">
@@ -468,7 +503,7 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    const SAVE_KEY = 'goettliche_gerichtsverhandlung_v14';
+    const SAVE_KEY = 'goettliche_gerichtsverhandlung_v15';
 
     const DEFAULT_SAVE = {
       points: 0,
@@ -644,6 +679,7 @@
       role: 'Gott',
       sessionTwoPlayerMode: true,
       isCheater: false,
+      showCheaterMessage: false,
       usedGott: false,
       usedMephisto: false,
       sceneId: null,
@@ -859,7 +895,9 @@
       modeBtn.disabled = isInMatch;
       modeBtn.title = isInMatch ? 'Modus ist während der laufenden Verhandlung gesperrt.' : 'Spielmodus umschalten';
 
-      document.getElementById('badge-cheater').classList.toggle('hidden', !state.isCheater);
+      const cheaterBadge = document.getElementById('badge-cheater');
+      cheaterBadge.classList.toggle('hidden', !state.isCheater);
+      document.getElementById('cheater-banner').classList.toggle('hidden', !(state.isCheater && state.showCheaterMessage));
 
       document.getElementById('badge-role').textContent = isInMatch
         ? `Am Zug: ${state.role}`
@@ -1119,9 +1157,16 @@
       if (save.soundEnabled) playSoftClick();
       showToast(save.soundEnabled ? 'Ton aktiviert (Klicks & Urteilsglocke)' : 'Ton stummgeschaltet');
     };
+    window.toggleCheaterMessage = () => {
+      if (!state.isCheater) return;
+      playSoftClick();
+      state.showCheaterMessage = !state.showCheaterMessage;
+      updateChrome();
+    };
     window.confirmNotCheater = () => {
       playSoftClick();
       state.isCheater = true;
+      state.showCheaterMessage = false;
       state.view = 'menu';
       render();
     };
