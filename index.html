@@ -17,6 +17,7 @@
       --text: #ece7de;
       --muted: #b5ada0;
       --border: #433a4a;
+      --badge-points-fg: #16120b;
     }
 
     body.theme-cathedral {
@@ -36,12 +37,16 @@
       --crimson: #c43a24;
     }
     body.theme-heaven {
-      --bg: #171820;
-      --bg-glow: #3a3748;
-      --panel: #24232e;
-      --panel-2: #302f3d;
-      --gold: #f0d36a;
+      --bg: #262530;
+      --bg-glow: #4b475c;
+      --panel: #1f1e28;
+      --panel-2: #2b2938;
+      --gold: #f3d778;
       --grace: #78d2f0;
+      --text: #f7f4ec;
+      --muted: #d8d2c5;
+      --border: #6b647d;
+      --badge-points-fg: #18150c;
     }
     body.theme-inferno {
       --bg: #120708;
@@ -103,7 +108,7 @@
       color: var(--muted);
     }
     .badge.gold { color: var(--gold); border-color: var(--gold); }
-    .badge.points { color: #16120b; background: var(--gold); border-color: var(--gold); font-weight: 700; }
+    .badge.points { color: var(--badge-points-fg); background: var(--gold); border-color: var(--gold); font-weight: 700; }
     .sound-btn {
       font-family: system-ui, sans-serif;
       font-size: 0.76rem;
@@ -116,7 +121,7 @@
     }
     .sound-btn.active {
       background: var(--gold);
-      color: #16120b;
+      color: var(--badge-points-fg);
       font-weight: 700;
     }
 
@@ -170,10 +175,23 @@
     h1 { margin: 0 0 8px; font-size: 1.75rem; color: var(--gold); }
     .subtitle { color: var(--muted); margin: 0 0 20px; line-height: 1.65; }
 
+    .note-box {
+      background: var(--panel-2);
+      border-left: 4px solid var(--gold);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 14px 0 20px;
+      line-height: 1.6;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+    .note-box p { margin: 0 0 8px; }
+    .note-box p:last-child { margin-bottom: 0; }
+
     .menu-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
     .primary-btn {
       background: var(--gold);
-      color: #16120b;
+      color: var(--badge-points-fg);
       border: none;
       font-weight: 700;
       padding: 12px 20px;
@@ -338,6 +356,16 @@
     .tag.secret { background: #4a1922; color: #ffd4dc; }
     .tag.unlocked-badge { background: var(--unlocked); color: #f2fff7; font-weight: 700; }
 
+    .reasoning-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin: 18px 0 6px;
+    }
+    .reasoning-box h3 { margin: 0 0 10px; font-size: 1rem; color: var(--gold); }
+    .reasoning-list { margin: 0; padding-left: 18px; line-height: 1.6; color: var(--text); }
+
     textarea.save-box {
       width: 100%;
       min-height: 120px;
@@ -413,7 +441,7 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    const SAVE_KEY = 'goettliche_gerichtsverhandlung_v7';
+    const SAVE_KEY = 'goettliche_gerichtsverhandlung_v8';
 
     const DEFAULT_SAVE = {
       points: 0,
@@ -520,7 +548,7 @@
       CLASSIC_THEME,
       { id: 'theme_cathedral', type: 'theme', themeClass: 'theme-cathedral', title: 'Design: Nächtliche Kathedrale', desc: 'Tiefblaues Gewölbe mit kühlem Licht.', cost: 25 },
       { id: 'theme_torch', type: 'theme', themeClass: 'theme-torch', title: 'Design: Kerkerfackel', desc: 'Warmes Fackellicht im Stil der Kerkerszene.', cost: 25 },
-      { id: 'theme_heaven', type: 'theme', themeClass: 'theme-heaven', title: 'Design: Goldener Himmel', desc: 'Helleres, feierliches Tribunal-Ambiente.', cost: 35 },
+      { id: 'theme_heaven', type: 'theme', themeClass: 'theme-heaven', title: 'Design: Goldener Himmel', desc: 'Helleres, feierliches Tribunal-Ambiente mit hohem Kontrast.', cost: 35 },
       { id: 'theme_inferno', type: 'theme', themeClass: 'theme-inferno', title: 'Design: Höllenfeuer', desc: 'Dunkles Karmesinrot für die Anklagebank.', cost: 35 },
       { id: 'hint_secret_5', type: 'hint', title: 'Hinweis: Geheimes Ende V', desc: 'Zeigt in der Enden-Übersicht den Weg zur Gegenklage.', cost: 20, hintText: 'Prüfe in Akt I den Pakt kritisch, öffne die Zusatzakte Valentin und stelle die Verführung im Kerker bloß.' },
       { id: 'hint_secret_6', type: 'hint', title: 'Hinweis: Geheimes Ende VI', desc: 'Zeigt in der Enden-Übersicht den Weg zu „Buße bricht den Pakt“.', cost: 20, hintText: 'Verpflichte Faust im Kerker-Wendepunkt zum Bleiben statt zur Flucht und führe Margarete zur Gnade.' }
@@ -591,6 +619,7 @@
       gretchenScale: 0,
       exposedMephisto: 0,
       faustStandsGround: false,
+      decisionLog: [],
       lastConsequence: '',
       lastRebuttal: null,
       activeTab: 'summary',
@@ -751,8 +780,8 @@
         },
         dialogue: () => [{ speaker: 'Tribunal', text: 'Soll die Rolle des Anklägers selbst zum Verfahren werden?' }],
         choices: () => [
-          { label: 'Ja – Gegenklage durchsetzen (Geheimes Ende V).', next: 'ENDING_SECRET_5' },
-          { label: 'Nein – reguläres Urteil verkünden.', next: 'ENDING_NORMAL' }
+          { label: 'Ja – Gegenklage durchsetzen (Geheimes Ende V).', expose: 0, consequence: 'Gegenklage angenommen.', next: 'ENDING_SECRET_5' },
+          { label: 'Nein – reguläres Urteil verkünden.', expose: 0, consequence: 'Reguläres Urteil gewählt.', next: 'ENDING_NORMAL' }
         ]
       }
     };
@@ -763,6 +792,19 @@
       if (state.faustScale >= 3 && state.gretchenScale >= 2) return 'hell';
       if (state.gretchenScale <= -2 && state.faustScale <= 2) return 'canon';
       return 'earthly';
+    }
+
+    function buildReasoningItems() {
+      const items = [
+        `Waage Faust: ${state.faustScale >= 0 ? '+' : ''}${state.faustScale} (${scaleText(state.faustScale)}).`,
+        `Waage Margarete: ${state.gretchenScale >= 0 ? '+' : ''}${state.gretchenScale} (${scaleText(state.gretchenScale)}).`,
+        `Kerker-Wendepunkt: ${state.faustStandsGround ? 'Verantwortung / Bleiben vermerkt.' : 'Flucht oder offene Prüfung vermerkt.'}`,
+        `Hinweise gegen Mephistopheles: ${state.exposedMephisto} Punkt(e).`
+      ];
+      if (state.decisionLog.length > 0) {
+        items.push(`Stationen: ${state.decisionLog.join(' → ')}.`);
+      }
+      return items;
     }
 
     function updateChrome() {
@@ -785,6 +827,7 @@
 
       const actMap = {
         menu: 'Hauptmenü',
+        sources: 'Quellen & Reflexion',
         endings: 'Enden-Übersicht',
         achievements: 'Erfolge',
         shop: 'Shop',
@@ -805,13 +848,30 @@
         app.innerHTML = `
           <h1>Die göttliche Gerichtsverhandlung</h1>
           <p class="subtitle">Interaktives Gerichtsdrama nach Goethes <em>Faust I</em> (Kapitel <em>Kerker</em>).</p>
+          <div class="note-box">
+            <p><strong>Hinweis für Unterricht &amp; Vortrag:</strong> Der Gerichtssaal ist eine eigene Deutung. Alle sechs Enden sind Interpretationen – Ende I knüpft am engsten an den Schlussruf aus <em>Kerker</em> an.</p>
+          </div>
           <div class="menu-actions">
             <button class="primary-btn" onclick="startRoleSelect()">Spiel starten &amp; Rolle wählen</button>
             <button class="secondary-btn" onclick="openEndings()">Enden (${save.unlockedEndings.length}/${ENDING_ORDER.length})</button>
             <button class="secondary-btn" onclick="openAchievements()">Erfolge (${save.achievements.length}/${ACHIEVEMENTS.length})</button>
             <button class="secondary-btn" onclick="openShop()">Shop (${save.points} Pkt.)</button>
+            <button class="secondary-btn" onclick="openSources()">Quellen &amp; Reflexion</button>
             <button class="secondary-btn" onclick="openSaves()">Speicherstand</button>
           </div>
+        `;
+        return;
+      }
+
+      if (state.view === 'sources') {
+        app.innerHTML = `
+          <h1>Quellen &amp; Reflexion</h1>
+          <div class="note-box">
+            <p><strong>Textgrundlage:</strong> Johann Wolfgang von Goethe, <em>Faust. Der Tragödie erster Teil</em> – insbesondere die Motive aus <em>Prolog im Himmel</em> (Wette), <em>Nacht</em> / <em>Marthens Garten</em> (Schlaftrunk, Valentin) und <em>Kerker</em> („Sie ist gerichtet!“ / „Ist gerettet!“).</p>
+            <p><strong>Abgrenzung zu Faust II:</strong> Eine endgültige Rettung Fausts gehört in den Schluss von <em>Faust II</em> und wird im Spiel bewusst nicht als gesicherter Fakt vorweggenommen.</p>
+            <p><strong>Methodische Einordnung:</strong> Kein Ende ist im strengen Sinn „objektiv textnah“. Die Enden I–VI machen sichtbar, welche Kriterien (Vertrag, Schuld, Reue, Verführung) ein Urteil prägen.</p>
+          </div>
+          <div class="menu-actions"><button class="primary-btn" onclick="goMenu()">Hauptmenü</button></div>
         `;
         return;
       }
@@ -934,6 +994,9 @@
           <div class="choices">
             ${choices.map((c, idx) => `<button class="choice-btn" onclick="choose(${idx})">${c.label}</button>`).join('')}
           </div>
+          <div class="menu-actions">
+            <button class="secondary-btn" onclick="confirmExitToMenu()">Verhandlung abbrechen &amp; ins Hauptmenü</button>
+          </div>
         `;
         return;
       }
@@ -950,6 +1013,8 @@
         updateChrome();
         playJudgmentBell();
 
+        const reasoningItems = buildReasoningItems();
+
         app.innerHTML = `
           <div class="tag-row" style="margin-bottom:10px;">
             ${ending.secret ? '<span class="tag secret">Geheimes Ende</span>' : '<span class="tag">Urteilsverkündung</span>'}
@@ -957,10 +1022,17 @@
           </div>
           <h1>${ending.title}</h1>
           <div class="ending-prose">${ending.paragraphs.map(p => `<p>${p}</p>`).join('')}</div>
+          <div class="reasoning-box">
+            <h3>Urteilsbegründung (Protokoll)</h3>
+            <ul class="reasoning-list">
+              ${reasoningItems.map(item => `<li>${item}</li>`).join('')}
+            </ul>
+          </div>
           <div class="menu-actions">
             <button class="primary-btn" onclick="goMenu()">Hauptmenü</button>
             <button class="secondary-btn" onclick="openEndings()">Enden-Übersicht</button>
             <button class="secondary-btn" onclick="openShop()">Shop (${save.points} Pkt.)</button>
+            <button class="secondary-btn" onclick="openSources()">Quellen &amp; Reflexion</button>
           </div>
         `;
       }
@@ -974,6 +1046,16 @@
       showToast(save.soundEnabled ? 'Ton aktiviert (Klicks & Urteilsglocke)' : 'Ton stummgeschaltet');
     };
     window.goMenu = () => { playSoftClick(); state.role = null; state.view = 'menu'; render(); };
+    window.confirmExitToMenu = () => {
+      playSoftClick();
+      if (!confirm('Laufende Verhandlung wirklich abbrechen? Der aktuelle Durchgang geht verloren.')) return;
+      state.role = null;
+      state.sceneId = null;
+      state.decisionLog = [];
+      state.view = 'menu';
+      render();
+    };
+    window.openSources = () => { playSoftClick(); state.view = 'sources'; render(); };
     window.openEndings = () => { playSoftClick(); state.view = 'endings'; render(); };
     window.openAchievements = () => { playSoftClick(); state.view = 'achievements'; render(); };
     window.openShop = () => { playSoftClick(); state.view = 'shop'; render(); };
@@ -982,13 +1064,24 @@
       playSoftClick();
       state.role = null; state.faustScale = 0; state.gretchenScale = 0;
       state.exposedMephisto = 0; state.faustStandsGround = false;
+      state.decisionLog = [];
       state.lastConsequence = ''; state.lastRebuttal = null; state.view = 'role'; render();
     };
-    window.selectRole = (role) => { playSoftClick(); state.role = role; state.sceneId = 'faust_pact'; state.activeTab = 'summary'; state.view = 'scene'; render(); };
+    window.selectRole = (role) => {
+      playSoftClick();
+      state.role = role;
+      state.sceneId = 'faust_pact';
+      state.decisionLog = [];
+      state.activeTab = 'summary';
+      state.view = 'scene';
+      render();
+    };
     window.setTab = (tab) => { playSoftClick(); state.activeTab = tab; if (tab !== 'summary') grantAchievement('read_evidence'); render(); };
     window.choose = (idx) => {
       playSoftClick();
-      const choice = SCENES[state.sceneId].choices(state.role)[idx];
+      const scene = SCENES[state.sceneId];
+      const choice = scene.choices(state.role)[idx];
+      state.decisionLog.push(scene.title);
       state.faustScale += choice.faustDelta || 0;
       state.gretchenScale += choice.gretchenDelta || 0;
       state.exposedMephisto += choice.expose || 0;
