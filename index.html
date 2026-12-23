@@ -109,6 +109,12 @@
     }
     .badge.gold { color: var(--gold); border-color: var(--gold); }
     .badge.points { color: var(--badge-points-fg); background: var(--gold); border-color: var(--gold); font-weight: 700; }
+    .badge.cheater {
+      color: #ff4d4d;
+      border-color: #ff4d4d;
+      background: rgba(255, 77, 77, 0.14);
+      font-weight: 700;
+    }
     .toggle-btn {
       font-family: system-ui, sans-serif;
       font-size: 0.76rem;
@@ -420,6 +426,7 @@
       <div class="brand">Die göttliche Gerichtsverhandlung</div>
       <div class="badges">
         <button class="toggle-btn" id="btn-mode" onclick="toggleTwoPlayer()">Modus: 1P Solo</button>
+        <span class="badge cheater hidden" id="badge-cheater">Schummler</span>
         <button class="toggle-btn" id="btn-sound" onclick="toggleSound()">Ton: Aus</button>
         <span class="badge gold" id="badge-act">Hauptmenü</span>
         <span class="badge" id="badge-role">Am Zug: –</span>
@@ -461,7 +468,7 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    const SAVE_KEY = 'goettliche_gerichtsverhandlung_v13';
+    const SAVE_KEY = 'goettliche_gerichtsverhandlung_v14';
 
     const DEFAULT_SAVE = {
       points: 0,
@@ -636,6 +643,7 @@
       view: 'menu',
       role: 'Gott',
       sessionTwoPlayerMode: true,
+      isCheater: false,
       usedGott: false,
       usedMephisto: false,
       sceneId: null,
@@ -851,6 +859,8 @@
       modeBtn.disabled = isInMatch;
       modeBtn.title = isInMatch ? 'Modus ist während der laufenden Verhandlung gesperrt.' : 'Spielmodus umschalten';
 
+      document.getElementById('badge-cheater').classList.toggle('hidden', !state.isCheater);
+
       document.getElementById('badge-role').textContent = isInMatch
         ? `Am Zug: ${state.role}`
         : `Modus: ${activeMode ? '2P' : '1P'}`;
@@ -867,6 +877,7 @@
         achievements: 'Erfolge',
         shop: 'Shop',
         saves: 'Speicherstand',
+        cheater_check: 'Rückfrage',
         role: 'Start & Schalter',
         scene: SCENES[state.sceneId]?.act || 'Verhandlung',
         ending: 'Urteilsverkündung'
@@ -893,6 +904,18 @@
             <button class="secondary-btn" onclick="openShop()">Shop (${save.points} Pkt.)</button>
             <button class="secondary-btn" onclick="openSources()">Quellen &amp; Reflexion</button>
             <button class="secondary-btn" onclick="openSaves()">Speicherstand</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.view === 'cheater_check') {
+        app.innerHTML = `
+          <h1>Du bist natürlich kein Schummler, oder?</h1>
+          <p class="subtitle">Du hast dir <strong>${save.points} Punkte</strong> eingetragen – regulär sind höchstens 205 möglich.</p>
+          <div class="menu-actions">
+            <button class="primary-btn" onclick="confirmNotCheater()">Ja</button>
+            <button class="secondary-btn" onclick="goMenu()">Nein</button>
           </div>
         `;
         return;
@@ -1096,6 +1119,12 @@
       if (save.soundEnabled) playSoftClick();
       showToast(save.soundEnabled ? 'Ton aktiviert (Klicks & Urteilsglocke)' : 'Ton stummgeschaltet');
     };
+    window.confirmNotCheater = () => {
+      playSoftClick();
+      state.isCheater = true;
+      state.view = 'menu';
+      render();
+    };
     window.goMenu = () => { playSoftClick(); state.view = 'menu'; render(); };
     window.confirmExitToMenu = () => {
       playSoftClick();
@@ -1190,6 +1219,11 @@
         const parsed = JSON.parse(document.getElementById('save-json').value);
         save = { ...DEFAULT_SAVE, ...parsed };
         persistSave();
+        if (Number(save.points) >= 206) {
+          state.view = 'cheater_check';
+          render();
+          return;
+        }
         showToast('Speicherstand importiert.');
         render();
       } catch {
