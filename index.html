@@ -457,7 +457,7 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    const SAVE_KEY = 'goettliche_gerichtsverhandlung_v10';
+    const SAVE_KEY = 'goettliche_gerichtsverhandlung_v11';
 
     const DEFAULT_SAVE = {
       points: 0,
@@ -567,7 +567,7 @@
       { id: 'theme_torch', type: 'theme', themeClass: 'theme-torch', title: 'Design: Kerkerfackel', desc: 'Warmes Fackellicht im Stil der Kerkerszene.', cost: 25 },
       { id: 'theme_heaven', type: 'theme', themeClass: 'theme-heaven', title: 'Design: Goldener Himmel', desc: 'Helleres, feierliches Tribunal-Ambiente mit hohem Kontrast.', cost: 35 },
       { id: 'theme_inferno', type: 'theme', themeClass: 'theme-inferno', title: 'Design: Höllenfeuer', desc: 'Dunkles Karmesinrot für die Anklagebank.', cost: 35 },
-      { id: 'hint_secret_5', type: 'hint', title: 'Hinweis: Geheimes Ende V', desc: 'Zeigt in der Enden-Übersicht den Weg zur Gegenklage.', cost: 20, hintText: 'Prüfe in Akt I den Pakt kritisch, öffne die Zusatzakte Valentin und stelle die Verführung im Kerker bloß.' },
+      { id: 'hint_secret_5', type: 'hint', title: 'Hinweis: Geheimes Ende V', desc: 'Zeigt in der Enden-Übersicht den Weg zur Gegenklage.', cost: 20, hintText: 'Prüfe in Akt I den Pakt kritisch, öffne die Akte Valentin (nach Marthens Garten) und stelle die Verführung im Kerker bloß.' },
       { id: 'hint_secret_6', type: 'hint', title: 'Hinweis: Geheimes Ende VI', desc: 'Zeigt in der Enden-Übersicht den Weg zu „Buße bricht den Pakt“.', cost: 20, hintText: 'Verpflichte Faust im Kerker-Wendepunkt zum Bleiben statt zur Flucht und führe Margarete zur Gnade.' }
     ];
 
@@ -698,20 +698,20 @@
             ],
         choices: (role) => role === 'Gott'
           ? [
-              { label: 'Mutter-Akte prüfen: Wie kam es zum Schlaftrunk?', faustDelta: 1, gretchenDelta: 0, expose: 0, consequence: 'Fokus auf Schlaftrunk & Mutter.', rebuttal: { speaker: 'Mephistopheles', text: '„Sehr gern – das Fläschchen war ein Meisterstück.“' }, next: 'branch_mother' },
-              { label: 'Valentin-Akte prüfen: Wer trug die Klinge im Duell?', faustDelta: 1, gretchenDelta: 0, expose: 1, consequence: 'Fokus auf Valentin & Duell.', rebuttal: { speaker: 'Mephistopheles', text: '„Ein wenig Nachhilfe schadet keinem Drama.“' }, next: 'branch_valentin' },
-              { label: 'Vertrags-Klausel anfechten: Verführung hebt den Anspruch auf.', faustDelta: -2, gretchenDelta: 0, expose: 2, consequence: 'Druck auf Mephistopheles steigt.', rebuttal: { speaker: 'Mephistopheles', text: '„Du willst die Regeln mitten im Spiel ändern?“' }, next: 'branch_valentin' }
+              { label: 'Mutter-Akte prüfen (Marthens Garten): Wie kam es zum Schlaftrunk?', faustDelta: 1, gretchenDelta: 0, expose: 0, consequence: 'Fokus auf Schlaftrunk & Mutter.', rebuttal: { speaker: 'Mephistopheles', text: '„Sehr gern – das Fläschchen war ein Meisterstück.“' }, next: 'branch_mother' },
+              { label: 'Vertrags-Klausel anfechten: Verführung hebt den Anspruch auf.', faustDelta: -2, gretchenDelta: 0, expose: 2, consequence: 'Druck auf Mephistopheles steigt.', rebuttal: { speaker: 'Mephistopheles', text: '„Du willst die Regeln mitten im Spiel ändern?“' }, next: 'branch_mother' },
+              { label: 'Direkt auf die spätere Nacht vor Gretchens Tür (Valentin) verweisen.', faustDelta: 1, gretchenDelta: 0, expose: 1, consequence: 'Fokus auf Valentin & Duell.', rebuttal: { speaker: 'Mephistopheles', text: '„Ein wenig Nachhilfe schadet keinem Drama.“' }, next: 'branch_valentin' }
             ]
           : [
-              { label: 'Auf den Wortlaut pochen: „Unterschrift bleibt Unterschrift – der Anspruch steht!“', faustDelta: 3, gretchenDelta: 0, expose: 0, consequence: 'Vertragslinie verhärtet sich.', rebuttal: { speaker: 'Gott', text: '„Buchstaben allein ersetzen kein Urteil.“' }, next: 'branch_valentin' },
+              { label: 'Auf den Wortlaut pochen: „Unterschrift bleibt Unterschrift – der Anspruch steht!“', faustDelta: 3, gretchenDelta: 0, expose: 0, consequence: 'Vertragslinie verhärtet sich.', rebuttal: { speaker: 'Gott', text: '„Buchstaben allein ersetzen kein Urteil.“' }, next: 'branch_mother' },
               { label: 'Erbarmungslos sezierend: „Nutzt seine Schwäche – er hat die Mutter vergiftet.“', faustDelta: 2, gretchenDelta: 2, expose: 0, consequence: 'Beide Waagen sinken zur Verdammnis.', rebuttal: { speaker: 'Gott', text: '„Du spielst mit ihrem Leid wie mit Würfeln.“' }, next: 'branch_mother' }
             ]
       },
       branch_mother: {
-        act: 'Akt I – Zusatzakte: Mutter',
+        act: 'Akt I – Akte: Marthens Garten',
         title: 'Das Fläschchen des Schlaftrunks',
         dossier: {
-          summary: 'Überdosis des Schlaftrunks führte zum Tod von Margaretes Mutter.',
+          summary: 'In Marthens Garten kommt der Schlaftrunk ins Spiel; seine Überdosis führte zum Tod von Margaretes Mutter.',
           evidence: 'Flakon-Reste, Zeugenaussage aus Marthens Garten.',
           quote: '„Ach, dürft’ ich nur ein Stündchen ruhig schlafen.“'
         },
@@ -720,19 +720,19 @@
           : [{ speaker: 'Gott', text: 'Er wollte Ruhe für die Nacht, nicht ihren Tod.' }],
         choices: (role) => role === 'Gott'
           ? [
-              { label: 'Fausts Verantwortung für das Mittel festhalten, Margarete entlasten.', faustDelta: 2, gretchenDelta: -2, expose: 0, consequence: 'Differenzierte Gewichtung.', rebuttal: { speaker: 'Mephistopheles', text: '„Wie praktisch, dass immer der andere schuld ist.“' }, next: 'faust_kerker_choice' },
-              { label: 'Gemeinsame Fahrlässigkeit protokollieren.', faustDelta: 1, gretchenDelta: 2, expose: 0, consequence: 'Strenges Maß für beide.', rebuttal: { speaker: 'Mephistopheles', text: '„Endlich Gerechtigkeit.“' }, next: 'faust_kerker_choice' }
+              { label: 'Fausts Verantwortung für das Mittel festhalten, dann Akte Valentin (Nacht) prüfen.', faustDelta: 2, gretchenDelta: -2, expose: 0, consequence: 'Differenzierte Gewichtung; weiter zu Valentin.', rebuttal: { speaker: 'Mephistopheles', text: '„Wie praktisch, dass immer der andere schuld ist.“' }, next: 'branch_valentin' },
+              { label: 'Gemeinsame Fahrlässigkeit protokollieren und direkt zum Kerker gehen.', faustDelta: 1, gretchenDelta: 2, expose: 0, consequence: 'Strenges Maß für beide.', rebuttal: { speaker: 'Mephistopheles', text: '„Endlich Gerechtigkeit.“' }, next: 'faust_kerker_choice' }
             ]
           : [
-              { label: 'Zynisch auslegen: „Sie war das perfekte Werkzeug für meinen Plan.“', faustDelta: 1, gretchenDelta: 3, expose: 0, consequence: 'Margaretes Waage kippt stark.', rebuttal: { speaker: 'Gott', text: '„Du verrätst dein eigenes Argument.“' }, next: 'faust_kerker_choice' },
+              { label: 'Zynisch auslegen: „Sie war das perfekte Werkzeug für meinen Plan.“', faustDelta: 1, gretchenDelta: 3, expose: 0, consequence: 'Margaretes Waage kippt stark.', rebuttal: { speaker: 'Gott', text: '„Du verrätst dein eigenes Argument.“' }, next: 'branch_valentin' },
               { label: 'Faust isolieren: „Er hat das Gift geliefert – er zahlt den Preis.“', faustDelta: 3, gretchenDelta: -1, expose: 0, consequence: 'Faust trägt die Last.', rebuttal: { speaker: 'Gott', text: '„Auch damit weichst du dem Kern nicht aus.“' }, next: 'faust_kerker_choice' }
             ]
       },
       branch_valentin: {
-        act: 'Akt I – Zusatzakte: Valentin',
-        title: 'Das Duell in der Nacht',
+        act: 'Akt I – Akte: Nacht (nach Marthens Garten)',
+        title: 'Das Duell vor Gretchens Tür',
         dossier: {
-          summary: 'Bruder Valentin starb im Kampf; Mephistopheles rief Faust zum Stoß auf.',
+          summary: 'Erst nach Marthens Garten eskaliert die Lage in der Szene „Nacht. Straße vor Gretchens Türe“: Bruder Valentin starb im Kampf; Mephistopheles rief Faust zum Stoß auf.',
           evidence: 'Zerbrochenes Schwert, Nachtprotokoll.',
           quote: '„Ich sag’ dir’s nur, im Ernst, mein Kind: / Du bist doch einmal eine Hure!“'
         },
@@ -893,9 +893,9 @@
         app.innerHTML = `
           <h1>Quellen &amp; Reflexion</h1>
           <div class="note-box">
-            <p><strong>Textgrundlage:</strong> Johann Wolfgang von Goethe, <em>Faust. Der Tragödie erster Teil</em> – insbesondere die Motive aus <em>Prolog im Himmel</em> (Wette), <em>Nacht</em> / <em>Marthens Garten</em> (Schlaftrunk, Valentin) und <em>Kerker</em> („Sie ist gerichtet!“ / „Ist gerettet!“).</p>
+            <p><strong>Textgrundlage:</strong> Johann Wolfgang von Goethe, <em>Faust. Der Tragödie erster Teil</em> – insbesondere die Motive aus <em>Prolog im Himmel</em> (Wette), <em>Marthens Garten</em> (Schlaftrunk), <em>Nacht. Straße vor Gretchens Türe</em> (Valentin, erst nach <em>Marthens Garten</em>) und <em>Kerker</em> („Sie ist gerichtet!“ / „Ist gerettet!“).</p>
             <p><strong>Abgrenzung zu Faust II:</strong> Eine endgültige Rettung Fausts gehört in den Schluss von <em>Faust II</em> und wird im Spiel bewusst nicht als gesicherter Fakt vorweggenommen.</p>
-            <p><strong>Methodische Einordnung:</strong> Kein Ende ist im strengen Sinn „objektiv textnah“. Die Enden I–VI machen sichtbar, welche Kriterien (Vertrag, Schuld, Reue, Verführung) ein Urteil prägen.</p>
+            <p><strong>Einordnung:</strong> Kein Ende ist im strengen Sinn textnah. Die Enden I–VI machen sichtbar, welche Kriterien (Vertrag, Schuld, Reue, Verführung) ein Urteil prägen.</p>
           </div>
           <div class="menu-actions"><button class="primary-btn" onclick="goMenu()">Hauptmenü</button></div>
         `;
