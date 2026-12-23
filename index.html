@@ -413,7 +413,7 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    const SAVE_KEY = 'goettliche_gerichtsverhandlung_v5';
+    const SAVE_KEY = 'goettliche_gerichtsverhandlung_v7';
 
     const DEFAULT_SAVE = {
       points: 0,
@@ -441,7 +441,6 @@
       } catch {}
     }
 
-    // Web Audio API: leise Klicks & Glockenton für das Urteil
     let audioCtx = null;
 
     function ensureAudioContext() {
@@ -479,9 +478,9 @@
       if (!ctx) return;
       const now = ctx.currentTime;
       const partials = [
-        { freq: 146.83, amp: 0.12, decay: 2.8 }, // D3 Grundton
-        { freq: 293.66, amp: 0.05, decay: 2.0 }, // D4 Oktave
-        { freq: 438.0,  amp: 0.025, decay: 1.3 } // leichter Glocken-Oberton
+        { freq: 146.83, amp: 0.12, decay: 2.8 },
+        { freq: 293.66, amp: 0.05, decay: 2.0 },
+        { freq: 438.0,  amp: 0.025, decay: 1.3 }
       ];
       partials.forEach(p => {
         const osc = ctx.createOscillator();
@@ -507,7 +506,18 @@
       { id: 'three_endings', title: 'Kenner des Tribunals', desc: 'Mindestens 3 verschiedene Enden erspielen.', reward: 60 }
     ];
 
+    const CLASSIC_THEME = {
+      id: 'theme_classic',
+      type: 'theme',
+      themeClass: 'default',
+      title: 'Design: Klassischer Gerichtssaal',
+      desc: 'Der ursprüngliche dunkle Violett-Gold-Hintergrund des Spiels.',
+      cost: 0,
+      freeDefault: true
+    };
+
     const SHOP_ITEMS = [
+      CLASSIC_THEME,
       { id: 'theme_cathedral', type: 'theme', themeClass: 'theme-cathedral', title: 'Design: Nächtliche Kathedrale', desc: 'Tiefblaues Gewölbe mit kühlem Licht.', cost: 25 },
       { id: 'theme_torch', type: 'theme', themeClass: 'theme-torch', title: 'Design: Kerkerfackel', desc: 'Warmes Fackellicht im Stil der Kerkerszene.', cost: 25 },
       { id: 'theme_heaven', type: 'theme', themeClass: 'theme-heaven', title: 'Design: Goldener Himmel', desc: 'Helleres, feierliches Tribunal-Ambiente.', cost: 35 },
@@ -519,7 +529,7 @@
     const ENDINGS = {
       canon: {
         id: 'canon',
-        title: 'Ende I: „Ist gerettet!“ (Textnahes Ende)',
+        title: 'Ende I: „Ist gerettet!“ (Anknüpfung an den Kerker-Schluss)',
         secret: false,
         paragraphs: [
           'Mephistopheles ruft: „Sie ist gerichtet!“ – doch von oben antwortet die Stimme: „Ist gerettet!“',
@@ -868,17 +878,20 @@
       if (state.view === 'shop') {
         app.innerHTML = `
           <h1>Shop</h1>
-          <p class="subtitle">Aktueller Stand: <strong>${save.points} Punkte</strong> (insgesamt 205 Pkt. über Erfolge möglich, 160 Pkt. für alle Items).</p>
+          <p class="subtitle">Aktueller Stand: <strong>${save.points} Punkte</strong> (insgesamt 205 Pkt. über Erfolge möglich, 160 Pkt. für alle kaufbaren Items). Zum klassischen Hintergrund kannst du jederzeit zurückkehren.</p>
           <div class="grid-cards">
             ${SHOP_ITEMS.map(item => {
-              const owned = save.ownedItems.includes(item.id);
+              const owned = item.freeDefault || save.ownedItems.includes(item.id);
               const active = item.type === 'theme' && save.activeTheme === item.themeClass;
               let btn = !owned
                 ? `<button class="primary-btn" onclick="buyItem('${item.id}')">Kaufen (${item.cost} Pkt.)</button>`
                 : item.type === 'theme'
                   ? (active ? `<span class="tag unlocked-badge">Aktiv</span>` : `<button class="secondary-btn" onclick="equipTheme('${item.themeClass}')">Aktivieren</button>`)
                   : `<span class="tag unlocked-badge">In Enden-Übersicht</span>`;
-              return `<div class="info-card"><div><div class="tag-row" style="margin-bottom:8px;"><span class="tag">${item.type === 'theme' ? 'Design' : 'Hinweis'}</span>${owned ? '<span class="tag unlocked-badge">Gekauft</span>' : `<span class="tag">${item.cost} Pkt.</span>`}</div><h3>${item.title}</h3><p style="margin-top:6px;">${item.desc}</p></div><div>${btn}</div></div>`;
+              const statusTag = item.freeDefault
+                ? '<span class="tag unlocked-badge">Standard</span>'
+                : (owned ? '<span class="tag unlocked-badge">Gekauft</span>' : `<span class="tag">${item.cost} Pkt.</span>`);
+              return `<div class="info-card"><div><div class="tag-row" style="margin-bottom:8px;"><span class="tag">${item.type === 'theme' ? 'Design' : 'Hinweis'}</span>${statusTag}</div><h3>${item.title}</h3><p style="margin-top:6px;">${item.desc}</p></div><div>${btn}</div></div>`;
             }).join('')}
           </div>
           <div class="menu-actions"><button class="primary-btn" onclick="goMenu()">Hauptmenü</button><button class="secondary-btn" onclick="openSaves()">Speicherstand</button></div>
@@ -998,7 +1011,7 @@
     window.buyItem = (id) => {
       playSoftClick();
       const item = SHOP_ITEMS.find(i => i.id === id);
-      if (!item || save.ownedItems.includes(id)) return;
+      if (!item || item.freeDefault || save.ownedItems.includes(id)) return;
       if (save.points < item.cost) { showToast('Zu wenig Punkte.'); return; }
       save.points -= item.cost;
       save.ownedItems.push(id);
@@ -1007,7 +1020,13 @@
       showToast(`Gekauft: ${item.title}`);
       render();
     };
-    window.equipTheme = (t) => { playSoftClick(); save.activeTheme = t; persistSave(); render(); };
+    window.equipTheme = (t) => {
+      playSoftClick();
+      save.activeTheme = t;
+      persistSave();
+      showToast(t === 'default' ? 'Klassischer Gerichtssaal aktiviert' : 'Design aktiviert');
+      render();
+    };
     window.copySave = () => {
       playSoftClick();
       navigator.clipboard?.writeText(document.getElementById('save-json').value);
