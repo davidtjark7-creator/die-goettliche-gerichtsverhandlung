@@ -109,7 +109,7 @@
     }
     .badge.gold { color: var(--gold); border-color: var(--gold); }
     .badge.points { color: var(--badge-points-fg); background: var(--gold); border-color: var(--gold); font-weight: 700; }
-    .sound-btn {
+    .toggle-btn {
       font-family: system-ui, sans-serif;
       font-size: 0.76rem;
       padding: 5px 12px;
@@ -119,10 +119,25 @@
       color: var(--gold);
       cursor: pointer;
     }
-    .sound-btn.active {
+    .toggle-btn.active {
       background: var(--gold);
       color: var(--badge-points-fg);
       font-weight: 700;
+    }
+
+    .turn-banner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel-2);
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      padding: 11px 16px;
+      margin-bottom: 16px;
+      font-family: system-ui, sans-serif;
+      font-size: 0.9rem;
     }
 
     .scales-grid {
@@ -400,9 +415,10 @@
     <header>
       <div class="brand">Die göttliche Gerichtsverhandlung</div>
       <div class="badges">
-        <button class="sound-btn" id="btn-sound" onclick="toggleSound()">Ton: Aus</button>
+        <button class="toggle-btn" id="btn-mode" onclick="toggleTwoPlayer()">Modus: 1P Solo</button>
+        <button class="toggle-btn" id="btn-sound" onclick="toggleSound()">Ton: Aus</button>
         <span class="badge gold" id="badge-act">Hauptmenü</span>
-        <span class="badge" id="badge-role">Rolle: –</span>
+        <span class="badge" id="badge-role">Am Zug: –</span>
         <span class="badge points" id="badge-points">0 Punkte</span>
       </div>
     </header>
@@ -441,7 +457,7 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    const SAVE_KEY = 'goettliche_gerichtsverhandlung_v8';
+    const SAVE_KEY = 'goettliche_gerichtsverhandlung_v10';
 
     const DEFAULT_SAVE = {
       points: 0,
@@ -449,7 +465,8 @@
       achievements: [],
       ownedItems: [],
       activeTheme: 'default',
-      soundEnabled: false
+      soundEnabled: false,
+      twoPlayerMode: true
     };
 
     function loadSave() {
@@ -527,8 +544,8 @@
 
     const ACHIEVEMENTS = [
       { id: 'first_run', title: 'Erstes Urteil', desc: 'Eine vollständige Gerichtsverhandlung beenden.', reward: 30 },
-      { id: 'play_gott', title: 'Stimme des Himmels', desc: 'Das Spiel als Gott (Der Herr) durchspielen.', reward: 25 },
-      { id: 'play_mephisto', title: 'Advokat der Hölle', desc: 'Das Spiel als Mephisto (Mephistopheles) durchspielen.', reward: 25 },
+      { id: 'play_gott', title: 'Stimme des Himmels', desc: 'Ein Spiel mit Gott-Zügen beenden.', reward: 25 },
+      { id: 'play_mephisto', title: 'Advokat der Hölle', desc: 'Ein Spiel mit Mephisto-Zügen beenden.', reward: 25 },
       { id: 'read_evidence', title: 'Aktenkundig', desc: 'In einer Akte „Beweise“ oder „Originalzitat“ öffnen.', reward: 15 },
       { id: 'find_secret', title: 'Geheimnis gelüftet', desc: 'Ein geheimes Ende freischalten.', reward: 50 },
       { id: 'three_endings', title: 'Kenner des Tribunals', desc: 'Mindestens 3 verschiedene Enden erspielen.', reward: 60 }
@@ -613,7 +630,9 @@
 
     const state = {
       view: 'menu',
-      role: null,
+      role: 'Gott',
+      usedGott: false,
+      usedMephisto: false,
       sceneId: null,
       faustScale: 0,
       gretchenScale: 0,
@@ -796,6 +815,7 @@
 
     function buildReasoningItems() {
       const items = [
+        `Modus: ${save.twoPlayerMode ? '2-Spieler-Duell (Gott & Mephisto)' : '1-Spieler (Solo)'}.`,
         `Waage Faust: ${state.faustScale >= 0 ? '+' : ''}${state.faustScale} (${scaleText(state.faustScale)}).`,
         `Waage Margarete: ${state.gretchenScale >= 0 ? '+' : ''}${state.gretchenScale} (${scaleText(state.gretchenScale)}).`,
         `Kerker-Wendepunkt: ${state.faustStandsGround ? 'Verantwortung / Bleiben vermerkt.' : 'Flucht oder offene Prüfung vermerkt.'}`,
@@ -818,7 +838,13 @@
       document.getElementById('faust-status').textContent = scaleText(state.faustScale);
       document.getElementById('gretchen-status').textContent = scaleText(state.gretchenScale);
 
-      document.getElementById('badge-role').textContent = `Rolle: ${state.role || '–'}`;
+      const modeBtn = document.getElementById('btn-mode');
+      modeBtn.textContent = save.twoPlayerMode ? 'Modus: 2P Duell' : 'Modus: 1P Solo';
+      modeBtn.classList.toggle('active', Boolean(save.twoPlayerMode));
+
+      document.getElementById('badge-role').textContent = state.view === 'scene'
+        ? `Am Zug: ${state.role}`
+        : `Modus: ${save.twoPlayerMode ? '2P' : '1P'}`;
       document.getElementById('badge-points').textContent = `${save.points} Punkte`;
 
       const soundBtn = document.getElementById('btn-sound');
@@ -832,7 +858,7 @@
         achievements: 'Erfolge',
         shop: 'Shop',
         saves: 'Speicherstand',
-        role: 'Rollenwahl',
+        role: 'Start & Schalter',
         scene: SCENES[state.sceneId]?.act || 'Verhandlung',
         ending: 'Urteilsverkündung'
       };
@@ -847,12 +873,12 @@
       if (state.view === 'menu') {
         app.innerHTML = `
           <h1>Die göttliche Gerichtsverhandlung</h1>
-          <p class="subtitle">Interaktives Gerichtsdrama nach Goethes <em>Faust I</em> (Kapitel <em>Kerker</em>).</p>
+          <p class="subtitle">Interaktives Gerichtsdrama nach Goethes <em>Faust I</em> (Kapitel <em>Kerker</em>) – als 2-Spieler-Duell oder solo.</p>
           <div class="note-box">
-            <p><strong>Hinweis für Unterricht &amp; Vortrag:</strong> Der Gerichtssaal ist eine eigene Deutung. Alle sechs Enden sind Interpretationen – Ende I knüpft am engsten an den Schlussruf aus <em>Kerker</em> an.</p>
+            <p><strong>Hinweis:</strong> Der Gerichtssaal ist eine eigene Deutung. Alle sechs Enden sind Interpretationen – Ende I knüpft am engsten an den Schlussruf aus <em>Kerker</em> an.</p>
           </div>
           <div class="menu-actions">
-            <button class="primary-btn" onclick="startRoleSelect()">Spiel starten &amp; Rolle wählen</button>
+            <button class="primary-btn" onclick="startRoleSelect()">Verhandlung starten</button>
             <button class="secondary-btn" onclick="openEndings()">Enden (${save.unlockedEndings.length}/${ENDING_ORDER.length})</button>
             <button class="secondary-btn" onclick="openAchievements()">Erfolge (${save.achievements.length}/${ACHIEVEMENTS.length})</button>
             <button class="secondary-btn" onclick="openShop()">Shop (${save.points} Pkt.)</button>
@@ -961,10 +987,14 @@
 
       if (state.view === 'role') {
         app.innerHTML = `
-          <h1>Rolle wählen</h1>
+          <h1>Modus &amp; Startseite wählen</h1>
+          <div class="turn-banner">
+            <span><strong>Schalter:</strong> ${save.twoPlayerMode ? '2-Spieler-Duell (Gott & Mephisto wechseln sich ab)' : '1-Spieler (Solo mit fester Seite)'}</span>
+            <button class="toggle-btn ${save.twoPlayerMode ? 'active' : ''}" onclick="toggleTwoPlayer()">${save.twoPlayerMode ? '2P Aktiv' : '1P Aktiv'}</button>
+          </div>
           <div class="role-grid">
-            <button class="role-card" onclick="selectRole('Gott')"><h3>Gott (Der Herr)</h3><p>Prüft Streben, Reue und Gnade.</p></button>
-            <button class="role-card" onclick="selectRole('Mephisto (Mephistopheles)')"><h3>Mephisto (Mephistopheles)</h3><p>Argumentiert über Verträge, Lücken und Wetteinsatz.</p></button>
+            <button class="role-card" onclick="selectRole('Gott')"><h3>${save.twoPlayerMode ? 'Starten: Gott beginnt' : 'Solo: Gott (Der Herr)'}</h3><p>Prüft Streben, Reue und Gnade.</p></button>
+            <button class="role-card" onclick="selectRole('Mephisto')"><h3>${save.twoPlayerMode ? 'Starten: Mephisto beginnt' : 'Solo: Mephisto'}</h3><p>Argumentiert über Verträge, Lücken und Wetteinsatz.</p></button>
           </div>
           <button class="secondary-btn" onclick="goMenu()">Zurück zum Hauptmenü</button>
         `;
@@ -977,6 +1007,10 @@
         const choices = s.choices(state.role);
         const tabText = s.dossier[state.activeTab];
         app.innerHTML = `
+          <div class="turn-banner">
+            <span><strong>Am Zug:</strong> ${state.role} ${save.twoPlayerMode ? '(2-Spieler-Schalter)' : '(Solo)'}</span>
+            <button class="toggle-btn active" onclick="switchTurn()">Schalter: ${state.role === 'Gott' ? 'Zu Mephisto wechseln' : 'Zu Gott wechseln'}</button>
+          </div>
           <h1>${s.title}</h1>
           <div class="dossier">
             <div class="dossier-tabs">
@@ -1005,8 +1039,8 @@
         const ending = ENDINGS[state.endingId];
         if (!save.unlockedEndings.includes(ending.id)) save.unlockedEndings.push(ending.id);
         grantAchievement('first_run');
-        if (state.role === 'Gott') grantAchievement('play_gott');
-        if (state.role && state.role.startsWith('Mephisto')) grantAchievement('play_mephisto');
+        if (state.usedGott) grantAchievement('play_gott');
+        if (state.usedMephisto) grantAchievement('play_mephisto');
         if (ending.secret) grantAchievement('find_secret');
         if (save.unlockedEndings.length >= 3) grantAchievement('three_endings');
         persistSave();
@@ -1038,6 +1072,19 @@
       }
     }
 
+    window.toggleTwoPlayer = () => {
+      playSoftClick();
+      save.twoPlayerMode = !save.twoPlayerMode;
+      persistSave();
+      showToast(save.twoPlayerMode ? '2-Spieler-Modus aktiviert' : '1-Spieler-Modus aktiviert');
+      render();
+    };
+    window.switchTurn = () => {
+      playSoftClick();
+      state.role = state.role === 'Gott' ? 'Mephisto' : 'Gott';
+      showToast(`Zug gewechselt: ${state.role}`);
+      render();
+    };
     window.toggleSound = () => {
       save.soundEnabled = !save.soundEnabled;
       persistSave();
@@ -1045,11 +1092,10 @@
       if (save.soundEnabled) playSoftClick();
       showToast(save.soundEnabled ? 'Ton aktiviert (Klicks & Urteilsglocke)' : 'Ton stummgeschaltet');
     };
-    window.goMenu = () => { playSoftClick(); state.role = null; state.view = 'menu'; render(); };
+    window.goMenu = () => { playSoftClick(); state.view = 'menu'; render(); };
     window.confirmExitToMenu = () => {
       playSoftClick();
       if (!confirm('Laufende Verhandlung wirklich abbrechen? Der aktuelle Durchgang geht verloren.')) return;
-      state.role = null;
       state.sceneId = null;
       state.decisionLog = [];
       state.view = 'menu';
@@ -1062,14 +1108,17 @@
     window.openSaves = () => { playSoftClick(); state.view = 'saves'; render(); };
     window.startRoleSelect = () => {
       playSoftClick();
-      state.role = null; state.faustScale = 0; state.gretchenScale = 0;
+      state.faustScale = 0; state.gretchenScale = 0;
       state.exposedMephisto = 0; state.faustStandsGround = false;
+      state.usedGott = false; state.usedMephisto = false;
       state.decisionLog = [];
       state.lastConsequence = ''; state.lastRebuttal = null; state.view = 'role'; render();
     };
     window.selectRole = (role) => {
       playSoftClick();
       state.role = role;
+      state.usedGott = role === 'Gott';
+      state.usedMephisto = role === 'Mephisto';
       state.sceneId = 'faust_pact';
       state.decisionLog = [];
       state.activeTab = 'summary';
@@ -1081,7 +1130,7 @@
       playSoftClick();
       const scene = SCENES[state.sceneId];
       const choice = scene.choices(state.role)[idx];
-      state.decisionLog.push(scene.title);
+      state.decisionLog.push(`${scene.title} (${state.role})`);
       state.faustScale += choice.faustDelta || 0;
       state.gretchenScale += choice.gretchenDelta || 0;
       state.exposedMephisto += choice.expose || 0;
@@ -1098,6 +1147,11 @@
         state.endingId = resolveEndingId(); state.view = 'ending';
       } else {
         state.sceneId = choice.next;
+      }
+      if (state.view === 'scene' && save.twoPlayerMode) {
+        state.role = state.role === 'Gott' ? 'Mephisto' : 'Gott';
+        if (state.role === 'Gott') state.usedGott = true;
+        if (state.role === 'Mephisto') state.usedMephisto = true;
       }
       render();
     };
