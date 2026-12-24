@@ -503,7 +503,7 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    const SAVE_KEY = 'goettliche_gerichtsverhandlung_v15';
+    const SAVE_KEY = 'goettliche_gerichtsverhandlung_v16';
 
     const DEFAULT_SAVE = {
       points: 0,
@@ -613,8 +613,8 @@
       { id: 'theme_torch', type: 'theme', themeClass: 'theme-torch', title: 'Design: Kerkerfackel', desc: 'Warmes Fackellicht im Stil der Kerkerszene.', cost: 25 },
       { id: 'theme_heaven', type: 'theme', themeClass: 'theme-heaven', title: 'Design: Goldener Himmel', desc: 'Helleres, feierliches Tribunal-Ambiente mit hohem Kontrast.', cost: 35 },
       { id: 'theme_inferno', type: 'theme', themeClass: 'theme-inferno', title: 'Design: Höllenfeuer', desc: 'Dunkles Karmesinrot für die Anklagebank.', cost: 35 },
-      { id: 'hint_secret_5', type: 'hint', title: 'Hinweis: Geheimes Ende V', desc: 'Zeigt in der Enden-Übersicht den Weg zur Gegenklage.', cost: 20, hintText: 'Prüfe in Akt I die Wette und den Pakt kritisch, öffne die Akte Valentin (nach Marthens Garten) und stelle die Verführung im Kerker bloß.' },
-      { id: 'hint_secret_6', type: 'hint', title: 'Hinweis: Geheimes Ende VI', desc: 'Zeigt in der Enden-Übersicht den Weg zu „Buße bricht den Pakt“.', cost: 20, hintText: 'Verpflichte Faust im Kerker-Wendepunkt zum Bleiben statt zur Flucht und führe Margarete zur Gnade.' }
+      { id: 'hint_secret_5', type: 'hint', title: 'Hinweis: Geheimes Ende V', desc: 'Zeigt in der Enden-Übersicht den Weg zur Gegenklage.', cost: 20, hintText: 'Sammle in Akt I mindestens 2 Punkte gegen Mephistopheles (Wette anfechten oder Valentin-Anstiftung) und nimm in der Nachverhandlung die Gegenklage an.' },
+      { id: 'hint_secret_6', type: 'hint', title: 'Hinweis: Geheimes Ende VI', desc: 'Zeigt in der Enden-Übersicht den Weg zu „Buße bricht den Pakt“.', cost: 20, hintText: 'Wähle im Kerker-Wendepunkt „Bleiben statt fliehen“ (bzw. „Zynische Buße“) und führe Margarete nicht in die schwere Verdammnis.' }
     ];
 
     const ENDINGS = {
@@ -855,10 +855,10 @@
     };
 
     function resolveEndingId() {
-      if (state.faustStandsGround && state.gretchenScale <= 0 && state.faustScale <= 2) return 'secret_mercy_pact';
+      if (state.faustStandsGround && state.gretchenScale <= 0 && state.faustScale <= 4) return 'secret_mercy_pact';
+      if (state.gretchenScale <= -2 && state.faustScale <= 5) return 'canon';
       if (state.faustScale >= 3 && state.gretchenScale <= -1) return 'split_mercy';
       if (state.faustScale >= 3 && state.gretchenScale >= 2) return 'hell';
-      if (state.gretchenScale <= -2 && state.faustScale <= 2) return 'canon';
       return 'earthly';
     }
 
