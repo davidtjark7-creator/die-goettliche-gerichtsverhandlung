@@ -255,6 +255,10 @@
       font-family: system-ui, sans-serif;
       font-size: 0.94rem;
     }
+    .primary-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
     .secondary-btn {
       background: var(--panel-2);
       color: var(--text);
@@ -411,6 +415,29 @@
     .tag.secret { background: #4a1922; color: #ffd4dc; }
     .tag.unlocked-badge { background: var(--unlocked); color: #f2fff7; font-weight: 700; }
 
+    .combo-box {
+      background: var(--panel-2);
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-top: 16px;
+    }
+    .combo-box summary {
+      cursor: pointer;
+      font-family: system-ui, sans-serif;
+      font-weight: 700;
+      color: var(--gold);
+      list-style: none;
+    }
+    .combo-box summary::-webkit-details-marker {
+      display: none;
+    }
+    .combo-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      line-height: 1.65;
+    }
+
     .reasoning-box {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -504,21 +531,57 @@
 
   <script>
     const SAVE_KEY = 'goettliche_gerichtsverhandlung_v16';
+    const MAX_EXPOSED_MEPHISTO = 5;
 
     const DEFAULT_SAVE = {
       points: 0,
       unlockedEndings: [],
       achievements: [],
       ownedItems: [],
+      counterSuitCombos: [],
       activeTheme: 'default',
       soundEnabled: false,
       twoPlayerMode: true
     };
 
+    const COUNTER_SUIT_CHARGES = [
+      {
+        id: 'betrug_wette',
+        title: '1. Verstoß gegen die Wette & aktive Verführung',
+        desc: 'Mephistopheles hat nicht nur gewartet, sondern den Fall gezielt eskalieren lassen.',
+        faustDelta: -2,
+        gretchenDelta: 0,
+        verdictTitle: 'Aussetzung des Pakts',
+        verdictText: 'Das Tribunal erklärt den Anspruch aus der Wette für vorläufig unvollstreckbar, weil die Prüfung verfälscht wurde.'
+      },
+      {
+        id: 'valentin_anstiftung',
+        title: '2. Anstiftung zum Duell & Blutvergießen',
+        desc: 'Die Eskalation vor Gretchens Tür wird dem Ankläger als Mitverantwortung zugerechnet.',
+        faustDelta: -1,
+        gretchenDelta: -1,
+        verdictTitle: 'Mitschuld am Bruch der Familie',
+        verdictText: 'Valentins Tod belastet nicht nur die Tatwaffe, sondern auch die Stimme, die zum Stoß trieb.'
+      },
+      {
+        id: 'kerker_manipulation',
+        title: '3. Missbrauch der Not im Kerker',
+        desc: 'Die Verweigerung von Beistand und die Zuspitzung im Kerker werden als Verfahrensfehler gewertet.',
+        faustDelta: -1,
+        gretchenDelta: -2,
+        verdictTitle: 'Gnade für Margarete – Rüge für Mephisto',
+        verdictText: 'Margaretes Rettung wird bestätigt; Mephistopheles erhält eine formelle Rüge des Gerichts.'
+      }
+    ];
+
     function loadSave() {
       try {
         const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
-        return { ...DEFAULT_SAVE, ...raw };
+        return {
+          ...DEFAULT_SAVE,
+          ...raw,
+          counterSuitCombos: Array.isArray(raw.counterSuitCombos) ? raw.counterSuitCombos : []
+        };
       } catch {
         return { ...DEFAULT_SAVE };
       }
@@ -687,6 +750,8 @@
       gretchenScale: 0,
       exposedMephisto: 0,
       faustStandsGround: false,
+      counterSuitCharges: [],
+      counterSuitVerdict: null,
       decisionLog: [],
       lastConsequence: '',
       lastRebuttal: null,
@@ -877,8 +942,8 @@
     }
 
     function updateChrome() {
-      const isInMatch = state.view === 'scene';
-      const showScales = state.view === 'scene' || state.view === 'ending';
+      const isInMatch = state.view === 'scene' || state.view === 'counter_suit';
+      const showScales = state.view === 'scene' || state.view === 'counter_suit' || state.view === 'ending';
       document.getElementById('scales-grid').classList.toggle('hidden', !showScales);
 
       const fClamp = Math.max(-10, Math.min(10, state.faustScale));
@@ -918,6 +983,7 @@
         cheater_check: 'Rückfrage',
         role: 'Start & Schalter',
         scene: SCENES[state.sceneId]?.act || 'Verhandlung',
+        counter_suit: 'Gegenklage (Gott)',
         ending: 'Urteilsverkündung'
       };
       document.getElementById('badge-act').textContent = actMap[state.view];
@@ -933,7 +999,7 @@
           <h1>Die göttliche Gerichtsverhandlung</h1>
           <p class="subtitle">Interaktives Gerichtsdrama nach Goethes <em>Faust I</em> (Kapitel <em>Kerker</em>) – als 2-Spieler-Duell oder solo.</p>
           <div class="note-box">
-            <p><strong>Hinweis:</strong> Der Gerichtssaal ist eine eigene Deutung. Alle sechs Enden sind Interpretationen – Ende I knüpft am engsten an den Schlussruf aus <em>Kerker</em> an.</p>
+            <p><strong>Hinweis:</strong> Der Gerichtssaal ist eine eigene Deutung. Alle sechs Enden sind Interpretationen.</p>
           </div>
           <div class="menu-actions">
             <button class="primary-btn" onclick="startRoleSelect()">Verhandlung starten</button>
@@ -1012,6 +1078,36 @@
               `;
             }).join('')}
           </div>
+          ${save.unlockedEndings.includes('secret_mephisto') ? (() => {
+            const totalCombos = 7;
+            const combos = Array.isArray(save.counterSuitCombos) ? save.counterSuitCombos : [];
+            const remaining = Math.max(0, totalCombos - combos.length);
+            const missingText = remaining === 0
+              ? 'Alle 7 möglichen Kombinationen wurden erreicht!'
+              : remaining === 1
+                ? 'Es fehlt noch 1 Kombination.'
+                : `Es fehlen noch ${remaining} Kombinationen.`;
+
+            return `
+              <details class="combo-box">
+                <summary>
+                  Geheime Erweiterung: Gegenklage-Kombinationen (${combos.length}/${totalCombos} erreicht)
+                </summary>
+                <div style="margin-top:12px;">
+                  <p style="margin:0 0 8px; font-weight:700; color:var(--gold);">Bereits erreicht:</p>
+                  ${combos.length > 0
+                    ? `<ul class="combo-list">
+                        ${combos.map(entry => `
+                          <li><strong>${entry.label}</strong> – <em>${entry.verdict}</em></li>
+                        `).join('')}
+                      </ul>`
+                    : `<p style="margin:0; color:var(--muted);">Noch keine Kombination erreicht (1P Solo · Gott · 5/5 Hinweise bei Ende V).</p>`
+                  }
+                  <p style="margin:12px 0 0; color:var(--muted);">${missingText}</p>
+                </div>
+              </details>
+            `;
+          })() : ''}
           <div class="menu-actions"><button class="primary-btn" onclick="goMenu()">Hauptmenü</button></div>
         `;
         return;
@@ -1105,6 +1201,39 @@
         return;
       }
 
+      if (state.view === 'counter_suit') {
+        const selected = COUNTER_SUIT_CHARGES.filter(c => state.counterSuitCharges.includes(c.id));
+        app.innerHTML = `
+          <div class="tag-row" style="margin-bottom:10px;">
+            <span class="tag secret">Geheimes Ende V</span>
+            <span class="tag unlocked-badge">1P Solo · Nur als Gott (${state.exposedMephisto}/${MAX_EXPOSED_MEPHISTO} Hinweise)</span>
+          </div>
+          <h1>Gegenklage gegen Mephistopheles – Eigene Anklage</h1>
+          <p class="subtitle">Du hast alle Hinweise gesammelt. Wähle als Gott die Hauptanklagepunkte und fälle dein Urteil.</p>
+          <div class="grid-cards">
+            ${COUNTER_SUIT_CHARGES.map(c => {
+              const active = state.counterSuitCharges.includes(c.id);
+              return `
+                <div class="info-card">
+                  <div>
+                    <h3>${c.title}</h3>
+                    <p style="margin-top:6px;">${c.desc}</p>
+                  </div>
+                  <button class="${active ? 'primary-btn' : 'secondary-btn'}" onclick="toggleCounterCharge('${c.id}')">
+                    ${active ? 'Ausgewählt' : 'Anklagepunkt wählen'}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="menu-actions">
+            <button class="primary-btn" ${selected.length === 0 ? 'disabled' : ''} onclick="finalizeCounterSuit()">Urteil verkünden (${selected.length} gewählt)</button>
+            <button class="secondary-btn" onclick="fallbackSecretMephisto()">Standard-Ende V anzeigen</button>
+          </div>
+        `;
+        return;
+      }
+
       if (state.view === 'ending') {
         const ending = ENDINGS[state.endingId];
         if (!save.unlockedEndings.includes(ending.id)) save.unlockedEndings.push(ending.id);
@@ -1126,6 +1255,12 @@
           </div>
           <h1>${ending.title}</h1>
           <div class="ending-prose">${ending.paragraphs.map(p => `<p>${p}</p>`).join('')}</div>
+          ${state.counterSuitVerdict && ending.id === 'secret_mephisto' ? `
+            <div class="note-box">
+              <p><strong>Urteil der Gegenklage:</strong> ${state.counterSuitVerdict.verdictTitle}</p>
+              <p>${state.counterSuitVerdict.verdictText}</p>
+            </div>
+          ` : ''}
           <div class="reasoning-box">
             <h3>Urteilsbegründung (Protokoll)</h3>
             <ul class="reasoning-list">
@@ -1143,7 +1278,7 @@
     }
 
     window.toggleTwoPlayer = () => {
-      if (state.view === 'scene') return;
+      if (state.view === 'scene' || state.view === 'counter_suit') return;
       playSoftClick();
       save.twoPlayerMode = !save.twoPlayerMode;
       persistSave();
@@ -1188,6 +1323,7 @@
       playSoftClick();
       state.faustScale = 0; state.gretchenScale = 0;
       state.exposedMephisto = 0; state.faustStandsGround = false;
+      state.counterSuitCharges = []; state.counterSuitVerdict = null;
       state.usedGott = false; state.usedMephisto = false;
       state.decisionLog = [];
       state.lastConsequence = ''; state.lastRebuttal = null; state.view = 'role'; render();
@@ -1221,7 +1357,19 @@
         if (state.exposedMephisto >= 2) state.sceneId = 'rebuttal_scene';
         else { state.endingId = resolveEndingId(); state.view = 'ending'; }
       } else if (choice.next === 'ENDING_SECRET_5') {
-        state.endingId = 'secret_mephisto'; state.view = 'ending';
+        const canPlayCounterSuit =
+          !state.sessionTwoPlayerMode &&
+          state.role === 'Gott' &&
+          state.exposedMephisto >= MAX_EXPOSED_MEPHISTO;
+
+        if (canPlayCounterSuit) {
+          state.counterSuitCharges = [];
+          state.counterSuitVerdict = null;
+          state.view = 'counter_suit';
+        } else {
+          state.endingId = 'secret_mephisto';
+          state.view = 'ending';
+        }
       } else if (choice.next === 'ENDING_NORMAL') {
         state.endingId = resolveEndingId(); state.view = 'ending';
       } else {
@@ -1232,6 +1380,52 @@
         if (state.role === 'Gott') state.usedGott = true;
         if (state.role === 'Mephisto') state.usedMephisto = true;
       }
+      render();
+    };
+    window.toggleCounterCharge = (id) => {
+      playSoftClick();
+      if (state.counterSuitCharges.includes(id)) {
+        state.counterSuitCharges = state.counterSuitCharges.filter(x => x !== id);
+      } else {
+        state.counterSuitCharges.push(id);
+      }
+      render();
+    };
+    window.finalizeCounterSuit = () => {
+      playSoftClick();
+      const selected = COUNTER_SUIT_CHARGES.filter(c => state.counterSuitCharges.includes(c.id));
+      if (selected.length === 0) return;
+
+      selected.forEach(c => {
+        state.faustScale += c.faustDelta;
+        state.gretchenScale += c.gretchenDelta;
+      });
+
+      const comboKey = selected.map(c => c.id).sort().join('+');
+      const comboLabel = selected.map(c => c.title).join(' + ');
+      const lead = selected[selected.length - 1];
+
+      if (!Array.isArray(save.counterSuitCombos)) save.counterSuitCombos = [];
+      if (!save.counterSuitCombos.some(entry => entry.key === comboKey)) {
+        save.counterSuitCombos.push({
+          key: comboKey,
+          label: comboLabel,
+          verdict: lead.verdictTitle
+        });
+        persistSave();
+      }
+
+      state.counterSuitVerdict = lead;
+      state.decisionLog.push(`Gegenklage (Gott): ${comboLabel} → ${lead.verdictTitle}`);
+      state.endingId = 'secret_mephisto';
+      state.view = 'ending';
+      render();
+    };
+    window.fallbackSecretMephisto = () => {
+      playSoftClick();
+      state.counterSuitVerdict = null;
+      state.endingId = 'secret_mephisto';
+      state.view = 'ending';
       render();
     };
     window.buyItem = (id) => {
@@ -1262,7 +1456,11 @@
       playSoftClick();
       try {
         const parsed = JSON.parse(document.getElementById('save-json').value);
-        save = { ...DEFAULT_SAVE, ...parsed };
+        save = {
+          ...DEFAULT_SAVE,
+          ...parsed,
+          counterSuitCombos: Array.isArray(parsed.counterSuitCombos) ? parsed.counterSuitCombos : []
+        };
         persistSave();
         if (Number(save.points) >= 206) {
           state.view = 'cheater_check';
