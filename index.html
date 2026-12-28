@@ -839,7 +839,7 @@
             ]
           : [
               { label: 'Zynisch auslegen: „Sie war das perfekte Werkzeug für meinen Plan.“', faustDelta: 1, gretchenDelta: 3, expose: 0, consequence: 'Margaretes Waage kippt stark.', rebuttal: { speaker: 'Gott', text: '„Du verrätst dein eigenes Argument.“' }, next: 'branch_valentin' },
-              { label: 'Faust isolieren: „Er hat das Gift geliefert – er zahlt den Preis.“', faustDelta: 3, gretchenDelta: -1, expose: 0, consequence: 'Faust trägt die Last.', rebuttal: { speaker: 'Gott', text: '„Auch damit weichst du dem Kern nicht aus.“' }, next: 'faust_kerker_choice' }
+              { label: 'Faust isolieren: „Er hat das Gift geliefert – er zahlt den Preis.“', faustDelta: 3, gretchenDelta: -1, expose: 0, consequence: 'Faust trägt die Last.', rebuttal: { speaker: 'Gott', text: '„Du kannst ihn zum Hauptschuldigen machen – die gemeinsame Verantwortung verschwindet dadurch nicht.“' }, next: 'faust_kerker_choice' }
             ]
       },
       branch_valentin: {
@@ -867,7 +867,7 @@
         act: 'Akt I – Wendepunkt',
         title: 'Vor dem Gitter des Kerkers',
         dossier: {
-          summary: 'Am Ende des Kapitels Kerker steht die Frage nach Flucht oder Verantwortung.',
+          summary: 'Hier entscheidet sich, ob die Figuren der Schuld ausweichen oder Verantwortung übernehmen – ein Schlüsselfaktor für das Urteil.',
           evidence: 'Kerkerprotokoll.',
           quote: '„Sie ist gerichtet!“ – „Ist gerettet!“'
         },
@@ -878,15 +878,15 @@
               { label: 'Flucht als offene Prüfung werten.', faustDelta: 2, gretchenDelta: 0, expose: 0, consequence: 'Faust bleibt belastet.', rebuttal: { speaker: 'Mephistopheles', text: '„Dann läuft er weiter.“' }, next: 'gretchen_main' }
             ]
           : [
-              { label: 'Den Ausgang erzwingen: „Fort mit ihm – der Pakt ruft!“', faustDelta: 3, gretchenDelta: 0, expose: 0, consequence: 'Höllenlinie gestärkt.', rebuttal: { speaker: 'Gott', text: '„Du fürchtest sein Innehalten.“' }, next: 'gretchen_main' },
-              { label: 'Zynische Buße: „Soll er doch im Kerker bleiben – mal sehen, wie lange.“', faustDelta: -1, gretchenDelta: -1, expose: 0, standsGround: true, consequence: 'Unerwartete Prüfung.', rebuttal: { speaker: 'Gott', text: '„Selbst dein Spott öffnet eine Tür.“' }, next: 'gretchen_main' }
+              { label: 'Vollstreckung fordern: „Kein Aufschub – der Pakt ruft!“', faustDelta: 3, gretchenDelta: 0, expose: 0, consequence: 'Höllenlinie gestärkt; Fausts Waage sinkt.', rebuttal: { speaker: 'Gott', text: '„Sein Zögern bringt dich aus dem Takt.“' }, next: 'gretchen_main' },
+              { label: 'Spöttische Buße: „Soll er im Kerker bleiben – mal sehen, wie lange.“', faustDelta: -1, gretchenDelta: -1, expose: 0, standsGround: true, consequence: 'Mephistos Spott öffnet unerwartet den Buße-Pfad.', rebuttal: { speaker: 'Gott', text: '„Selbst dein Spott öffnet eine Tür.“' }, next: 'gretchen_main' }
             ]
       },
       gretchen_main: {
         act: 'Akt II – Margarete (Gretchen)',
         title: 'Akte Margarete: Kindesmord & Reue im Kerker',
         dossier: {
-          summary: 'Kindesmord im Ausnahmezustand, Mitbeteiligung am Schlaftrunk, gesellschaftliche Ächtung – aber Weigerung zur Flucht.',
+          summary: 'Das Tribunal prüft: Wiegt die Reue im Kerker schwerer als die Tat – oder bleibt die Schuld bestehen?',
           evidence: 'Kerkergebet, Urteil der Stadt.',
           quote: '„Gericht Gottes! Dir hab’ ich mich übergeben!“'
         },
