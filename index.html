@@ -333,6 +333,29 @@
       margin: 0;
       color: #3b3129;
     }
+    .quote-info {
+      margin-top: 10px;
+      background: #e9dfca;
+      border: 1px solid #cbbd9e;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-family: system-ui, sans-serif;
+      font-size: 0.84rem;
+      color: #211c19;
+    }
+    .quote-info summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--crimson);
+      list-style: none;
+    }
+    .quote-info summary::-webkit-details-marker {
+      display: none;
+    }
+    .quote-info p {
+      margin: 6px 0 0;
+      line-height: 1.5;
+    }
 
     .dialogue { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
     .line {
@@ -808,7 +831,12 @@
         dossier: {
           summary: 'Nach der Kerkerszene wird zuerst Heinrich Faust verhandelt: die Wette aus dem Prolog im Himmel, der Pakt aus dem Studierzimmer (ohne juristische Urkunde bei Goethe) und die Frage nach seinem Streben.',
           evidence: 'Wette aus dem Prolog im Himmel; Pakt-Szene (Studierzimmer, Blutstropfen-Abmachung).',
-          quote: '„Ein guter Mensch, in seinem dunklen Drange, / Ist sich des rechten Weges wohl bewusst.“'
+          quote: '„Ein guter Mensch, in seinem dunklen Drange, / Ist sich des rechten Weges wohl bewusst.“',
+          quoteMeta: {
+            chapter: 'Prolog im Himmel',
+            speaker: 'Der Herr (Gott)',
+            context: 'Mephistopheles wettet, dass er Faust von seinem Weg abbringen kann; der Herr lässt die Wette zu und formuliert damit sein Vertrauen in das innere Gewissen des Menschen.'
+          }
         },
         dialogue: (role) => role === 'Gott'
           ? [
@@ -1202,7 +1230,19 @@
               <button class="dossier-tab ${state.activeTab === 'evidence' ? 'active' : ''}" onclick="setTab('evidence')">Beweise</button>
               <button class="dossier-tab ${state.activeTab === 'quote' ? 'active' : ''}" onclick="setTab('quote')">Originalzitat</button>
             </div>
-            <div class="dossier-body">${state.activeTab === 'quote' ? `<div class="quote">${tabText}</div>` : tabText}</div>
+            <div class="dossier-body">
+              ${state.activeTab === 'quote'
+                ? `<div class="quote">${escapeHtml(tabText)}</div>
+                   ${s.dossier.quoteMeta ? `
+                     <details class="quote-info">
+                       <summary>Zitat-Info einblenden</summary>
+                       <p><strong>Kapitel:</strong> ${escapeHtml(s.dossier.quoteMeta.chapter)}</p>
+                       <p><strong>Sprecher:</strong> ${escapeHtml(s.dossier.quoteMeta.speaker)}</p>
+                       <p><strong>Kontext:</strong> ${escapeHtml(s.dossier.quoteMeta.context)}</p>
+                     </details>
+                   ` : ''}`
+                : escapeHtml(tabText)}
+            </div>
           </div>
           ${state.lastConsequence ? `<div class="consequence"><strong>Folge:</strong> ${escapeHtml(state.lastConsequence)}</div>` : ''}
           <div class="dialogue">
