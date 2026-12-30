@@ -56,6 +56,84 @@
       --gold: #e87a38;
       --crimson: #d92626;
     }
+    body.theme-moonlight {
+      --bg: #090e1a;
+      --bg-glow: #172747;
+      --panel: #10192b;
+      --panel-2: #19253d;
+      --gold: #d9c378;
+      --grace: #6ec4e8;
+    }
+    body.theme-walpurgis {
+      --bg: #08120f;
+      --bg-glow: #133329;
+      --panel: #0e1f1a;
+      --panel-2: #162e27;
+      --gold: #7fd19b;
+      --crimson: #c74b63;
+    }
+    body.theme-seal {
+      --bg: #14080c;
+      --bg-glow: #38111d;
+      --panel: #210e14;
+      --panel-2: #30151e;
+      --gold: #e0b263;
+      --crimson: #e0384b;
+    }
+    body.theme-pale-yellow {
+      --bg: #3b2a18;
+      --bg-glow: #5a4228;
+      --panel: #f7f0c6;
+      --panel-2: #ede2a8;
+      --gold: #784b18;
+      --crimson: #8f2d1e;
+      --grace: #3a7ca5;
+      --text: #281d10;
+      --muted: #5c462b;
+      --border: #5c3c1b;
+      --badge-points-fg: #fffbe6;
+    }
+    body.theme-pale-yellow .choice-btn {
+      background: #f0e5b1;
+      color: #281d10;
+      border-color: #6c4922;
+    }
+    body.theme-pale-yellow .choice-btn:hover {
+      background: #e3d492;
+    }
+    body.theme-pale-yellow .line.rebuttal {
+      background: #ebd0bc;
+    }
+    body.theme-pale-yellow .dossier {
+      background: #2c1e11;
+      color: #f6eed6;
+      border: 1px solid #5c3c1b;
+      border-left: 5px solid var(--crimson);
+    }
+    body.theme-pale-yellow .dossier-tabs {
+      background: #21160c;
+      border-bottom-color: #5c3c1b;
+    }
+    body.theme-pale-yellow .dossier-tab {
+      color: #d6c5a3;
+    }
+    body.theme-pale-yellow .dossier-tab.active {
+      background: #2c1e11;
+      color: #f5b4a8;
+      box-shadow: inset 0 -2px 0 #e05a47;
+    }
+    body.theme-pale-yellow .quote {
+      color: #f6eed6;
+      border-left-color: #d4a656;
+    }
+    body.theme-pale-yellow .quote-info {
+      background: #3a2818;
+      border-color: #6b4922;
+      color: #f6eed6;
+    }
+    body.theme-pale-yellow .quote-info summary {
+      color: #f5b4a8;
+    }
 
     * { box-sizing: border-box; }
     body {
@@ -755,6 +833,10 @@
       { id: 'theme_torch', type: 'theme', themeClass: 'theme-torch', title: 'Design: Kerkerfackel', desc: 'Warmes Fackellicht im Stil der Kerkerszene.', cost: 25 },
       { id: 'theme_heaven', type: 'theme', themeClass: 'theme-heaven', title: 'Design: Goldener Himmel', desc: 'Helleres, feierliches Tribunal-Ambiente mit hohem Kontrast.', cost: 35 },
       { id: 'theme_inferno', type: 'theme', themeClass: 'theme-inferno', title: 'Design: Höllenfeuer', desc: 'Dunkles Karmesinrot für die Anklagebank.', cost: 35 },
+      { id: 'theme_moonlight', type: 'theme', themeClass: 'theme-moonlight', title: 'Design: Studierzimmer bei Mondlicht', desc: 'Kühles Nachtblau mit silbrigem Goldschimmer.', cost: 30 },
+      { id: 'theme_walpurgis', type: 'theme', themeClass: 'theme-walpurgis', title: 'Design: Walpurgisnacht', desc: 'Smaragdgrün und dunkles Violett für die Brocken-Atmosphäre.', cost: 35 },
+      { id: 'theme_seal', type: 'theme', themeClass: 'theme-seal', title: 'Design: Blutrotes Siegel', desc: 'Tiefes Weinrot und Messing wie ein frisch gesiegeltes Urteil.', cost: 40 },
+      { id: 'theme_pale_yellow', type: 'theme', themeClass: 'theme-pale-yellow', title: 'Design: Hellgelb & Braun', desc: 'Helle gelbe Fläche mit klaren braunen Rändern.', cost: 30 },
       { id: 'hint_secret_5', type: 'hint', title: 'Hinweis: Geheimes Ende V', desc: 'Zeigt in der Enden-Übersicht den Weg zur Gegenklage.', cost: 20, hintText: 'Sammle in Akt I mindestens 2 Punkte gegen Mephistopheles (Wette anfechten oder Valentin-Anstiftung) und nimm in der Nachverhandlung die Gegenklage an.' },
       { id: 'hint_secret_6', type: 'hint', title: 'Hinweis: Geheimes Ende VI', desc: 'Zeigt in der Enden-Übersicht den Weg zu „Buße bricht den Pakt“.', cost: 20, hintText: 'Wähle im Kerker-Wendepunkt „Bleiben statt fliehen“ (oder „Spöttische Buße“) und halte Margaretes Waage bei höchstens 0 (nicht in die schwere Verdammnis).' },
       {
