@@ -713,14 +713,15 @@
       return Math.max(0, getTotalAchievementPoints() - getEarnedAchievementPoints());
     }
 
-    function getMaxAllowedPointsForCurrentSave() {
-      return getEarnedAchievementPoints() + getRemainingAchievementPoints();
-    }
-
     function isPointsCheated() {
       const pts = Number(save.points);
       if (!Number.isFinite(pts) || pts < 0) return true;
-      return pts > getMaxAllowedPointsForCurrentSave();
+      const earned = getEarnedAchievementPoints();
+      const remaining = getRemainingAchievementPoints();
+      if (remaining === 0) {
+        return pts > earned;
+      }
+      return pts > earned + remaining;
     }
 
     const CLASSIC_THEME = {
@@ -1123,11 +1124,15 @@
       }
 
       if (state.view === 'cheater_check') {
+        const earned = getEarnedAchievementPoints();
         const remaining = getRemainingAchievementPoints();
         const total = getTotalAchievementPoints();
+        const hint = remaining === 0
+          ? `Du hast alle Erfolge (<strong>${earned} Punkte</strong>) – mehr ist regulär nicht möglich.`
+          : `Aus den noch offenen Erfolgen sind höchstens <strong>${remaining} Punkte</strong> zusätzlich erreichbar (${total} gesamt).`;
         app.innerHTML = `
           <h1>Du bist natürlich kein Schummler, oder?</h1>
-          <p class="subtitle">Du hast dir <strong>${save.points} Punkte</strong> eingetragen – aus den noch offenen Erfolgen sind höchstens <strong>${remaining} Punkte</strong> zusätzlich erreichbar (${total} gesamt).</p>
+          <p class="subtitle">Du hast dir <strong>${save.points} Punkte</strong> eingetragen – ${hint}</p>
           <div class="menu-actions">
             <button class="primary-btn" onclick="confirmNotCheater()">Ja</button>
             <button class="secondary-btn" onclick="goMenu()">Nein</button>
@@ -1726,6 +1731,12 @@
       showToast('Speicherstand zurückgesetzt.');
       render();
     };
+
+    if (isPointsCheated()) {
+      state.isCheater = true;
+      state.showCheaterMessage = false;
+      state.view = 'cheater_check';
+    }
 
     render();
   </script>
