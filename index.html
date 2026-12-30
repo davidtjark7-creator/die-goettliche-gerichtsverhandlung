@@ -555,6 +555,7 @@
   <script>
     const SAVE_KEY = 'goettliche_gerichtsverhandlung_v16';
     const MAX_EXPOSED_MEPHISTO = 5;
+    const REGULAR_ENDING_IDS = ['canon', 'hell', 'split_mercy', 'earthly'];
 
     const DEFAULT_SAVE = {
       points: 0,
@@ -625,6 +626,14 @@
       try {
         localStorage.setItem(SAVE_KEY, JSON.stringify(save));
       } catch {}
+    }
+
+    function hasAllRegularEndings() {
+      return REGULAR_ENDING_IDS.every(id => save.unlockedEndings.includes(id));
+    }
+
+    function hasUnlockedTwoCounterCombos() {
+      return Array.isArray(save.counterSuitCombos) && save.counterSuitCombos.length >= 2;
     }
 
     let audioCtx = null;
@@ -709,7 +718,15 @@
       { id: 'theme_heaven', type: 'theme', themeClass: 'theme-heaven', title: 'Design: Goldener Himmel', desc: 'Helleres, feierliches Tribunal-Ambiente mit hohem Kontrast.', cost: 35 },
       { id: 'theme_inferno', type: 'theme', themeClass: 'theme-inferno', title: 'Design: Höllenfeuer', desc: 'Dunkles Karmesinrot für die Anklagebank.', cost: 35 },
       { id: 'hint_secret_5', type: 'hint', title: 'Hinweis: Geheimes Ende V', desc: 'Zeigt in der Enden-Übersicht den Weg zur Gegenklage.', cost: 20, hintText: 'Sammle in Akt I mindestens 2 Punkte gegen Mephistopheles (Wette anfechten oder Valentin-Anstiftung) und nimm in der Nachverhandlung die Gegenklage an.' },
-      { id: 'hint_secret_6', type: 'hint', title: 'Hinweis: Geheimes Ende VI', desc: 'Zeigt in der Enden-Übersicht den Weg zu „Buße bricht den Pakt“.', cost: 20, hintText: 'Wähle im Kerker-Wendepunkt „Bleiben statt fliehen“ (oder „Spöttische Buße“) und halte Margaretes Waage bei höchstens 0 (nicht in die schwere Verdammnis).' }
+      { id: 'hint_secret_6', type: 'hint', title: 'Hinweis: Geheimes Ende VI', desc: 'Zeigt in der Enden-Übersicht den Weg zu „Buße bricht den Pakt“.', cost: 20, hintText: 'Wähle im Kerker-Wendepunkt „Bleiben statt fliehen“ (oder „Spöttische Buße“) und halte Margaretes Waage bei höchstens 0 (nicht in die schwere Verdammnis).' },
+      {
+        id: 'counter_suit_shortcut_btn',
+        type: 'feature',
+        title: 'Enden-Knopf: Direkte Gegenklage',
+        desc: 'Schaltet im Enden-Menü den Direktknopf ins Verurteilungs-/Gegenklage-Menü frei (erfordert alle regulären Enden).',
+        cost: 30,
+        requiresComboCount: 2
+      }
     ];
 
     const ENDINGS = {
@@ -916,7 +933,12 @@
         dossier: {
           summary: 'Am Ende des Kapitels Kerker steht die Frage, ob Margarete mit Faust flieht oder sich ihrer Schuld und dem Gericht stellt.',
           evidence: 'Kerkerprotokoll: Die Gespräche und Entscheidungen in der Kerkerszene.',
-          quote: '„Sie ist gerichtet!“ (verurteilt) – „Ist gerettet!“ (erlöst; so entscheidet sich ihr Schicksal)'
+          quote: '„Sie ist gerichtet!“ (verurteilt) – „Ist gerettet!“ (erlöst; so entscheidet sich ihr Schicksal)',
+          quoteMeta: {
+            chapter: 'Kerker (Schluss der Szene)',
+            speaker: 'Mephistopheles („Sie ist gerichtet!“) / Stimme von oben („Ist gerettet!“)',
+            context: 'Margarete lehnt die Flucht mit Faust ab und stellt sich ihrer Schuld; dem Verdammungsruf Mephistopheles’ steht die Gegenstimme der Rettung gegenüber.'
+          }
         },
         dialogue: () => [{
           speaker: 'Gerichtsschreiber',
@@ -1110,6 +1132,10 @@
       }
 
       if (state.view === 'endings') {
+        const hasShortcutItem = save.ownedItems.includes('counter_suit_shortcut_btn');
+        const regularDone = hasAllRegularEndings();
+        const canOpenCounterSuit = hasShortcutItem && regularDone;
+
         app.innerHTML = `
           <h1>Enden-Übersicht</h1>
           <div class="grid-cards">
@@ -1164,7 +1190,15 @@
               </details>
             `;
           })() : ''}
-          <div class="menu-actions"><button class="primary-btn" onclick="goMenu()">Hauptmenü</button></div>
+          ${hasShortcutItem && !regularDone ? `
+            <div class="note-box">
+              <p><strong>Direkte Gegenklage gesperrt:</strong> Du hast den Knopf im Shop gekauft, musst aber zuerst alle 4 regulären Enden (I–IV) erspielen.</p>
+            </div>
+          ` : ''}
+          <div class="menu-actions">
+            ${canOpenCounterSuit ? `<button class="primary-btn" onclick="openCounterSuitFromEndings()">Direkt zur Gegenklage (Verurteilung)</button>` : ''}
+            <button class="secondary-btn" onclick="goMenu()">Hauptmenü</button>
+          </div>
         `;
         return;
       }
@@ -1184,22 +1218,28 @@
       }
 
       if (state.view === 'shop') {
+        const comboCount = Array.isArray(save.counterSuitCombos) ? save.counterSuitCombos.length : 0;
+        const visibleItems = SHOP_ITEMS.filter(item => !item.requiresComboCount || comboCount >= item.requiresComboCount);
+
         app.innerHTML = `
           <h1>Shop</h1>
-          <p class="subtitle">Aktueller Stand: <strong>${save.points} Punkte</strong> (insgesamt 205 Pkt. über Erfolge möglich, 160 Pkt. für alle kaufbaren Items). Zum klassischen Hintergrund kannst du jederzeit zurückkehren.</p>
+          <p class="subtitle">Aktueller Stand: <strong>${save.points} Punkte</strong> (insgesamt 205 Pkt. über Erfolge möglich, 190 Pkt. für alle kaufbaren Items). Zum klassischen Hintergrund kannst du jederzeit zurückkehren.</p>
           <div class="grid-cards">
-            ${SHOP_ITEMS.map(item => {
+            ${visibleItems.map(item => {
               const owned = item.freeDefault || save.ownedItems.includes(item.id);
               const active = item.type === 'theme' && save.activeTheme === item.themeClass;
               let btn = !owned
                 ? `<button class="primary-btn" onclick="buyItem('${item.id}')">Kaufen (${item.cost} Pkt.)</button>`
                 : item.type === 'theme'
                   ? (active ? `<span class="tag unlocked-badge">Aktiv</span>` : `<button class="secondary-btn" onclick="equipTheme('${item.themeClass}')">Aktivieren</button>`)
-                  : `<span class="tag unlocked-badge">In Enden-Übersicht</span>`;
+                  : item.type === 'feature'
+                    ? `<span class="tag unlocked-badge">Im Enden-Menü</span>`
+                    : `<span class="tag unlocked-badge">In Enden-Übersicht</span>`;
               const statusTag = item.freeDefault
                 ? '<span class="tag unlocked-badge">Standard</span>'
                 : (owned ? '<span class="tag unlocked-badge">Gekauft</span>' : `<span class="tag">${item.cost} Pkt.</span>`);
-              return `<div class="info-card"><div><div class="tag-row" style="margin-bottom:8px;"><span class="tag">${item.type === 'theme' ? 'Design' : 'Hinweis'}</span>${statusTag}</div><h3>${escapeHtml(item.title)}</h3><p style="margin-top:6px;">${escapeHtml(item.desc)}</p></div><div>${btn}</div></div>`;
+              const typeLabel = item.type === 'theme' ? 'Design' : item.type === 'feature' ? 'Erweiterung' : 'Hinweis';
+              return `<div class="info-card"><div><div class="tag-row" style="margin-bottom:8px;"><span class="tag">${typeLabel}</span>${statusTag}</div><h3>${escapeHtml(item.title)}</h3><p style="margin-top:6px;">${escapeHtml(item.desc)}</p></div><div>${btn}</div></div>`;
             }).join('')}
           </div>
           <div class="menu-actions"><button class="primary-btn" onclick="goMenu()">Hauptmenü</button><button class="secondary-btn" onclick="openSaves()">Speicherstand</button></div>
@@ -1233,7 +1273,7 @@
             <span><strong>Am Zug:</strong> ${state.role} – ${state.sessionTwoPlayerMode ? '2-Spieler-Duell (Modus & Seite gesperrt)' : '1-Spieler-Solo (Modus & Seite gesperrt)'}</span>
             <span class="badge gold">${state.sessionTwoPlayerMode ? 'Duell-Runde' : 'Solo-Runde'}</span>
           </div>
-          <h1>${s.title}</h1>
+          <h1>${escapeHtml(s.title)}</h1>
           <div class="dossier">
             <div class="dossier-tabs">
               <button class="dossier-tab ${state.activeTab === 'summary' ? 'active' : ''}" onclick="setTab('summary')">Aktenlage</button>
@@ -1387,6 +1427,26 @@
     window.openAchievements = () => { playSoftClick(); state.view = 'achievements'; render(); };
     window.openShop = () => { playSoftClick(); state.view = 'shop'; render(); };
     window.openSaves = () => { playSoftClick(); state.view = 'saves'; render(); };
+    window.openCounterSuitFromEndings = () => {
+      playSoftClick();
+      if (!save.ownedItems.includes('counter_suit_shortcut_btn') || !hasAllRegularEndings()) {
+        showToast('Voraussetzungen für den Direktknopf noch nicht erfüllt.');
+        return;
+      }
+      state.role = 'Gott';
+      state.sessionTwoPlayerMode = false;
+      state.usedGott = true;
+      state.usedMephisto = false;
+      state.faustScale = 0;
+      state.gretchenScale = 0;
+      state.exposedMephisto = MAX_EXPOSED_MEPHISTO;
+      state.faustStandsGround = false;
+      state.counterSuitCharges = [];
+      state.counterSuitVerdict = null;
+      state.decisionLog = ['Direktzugriff aus Enden-Menü (Gegenklage)'];
+      state.view = 'counter_suit';
+      render();
+    };
     window.startRoleSelect = () => {
       playSoftClick();
       state.faustScale = 0; state.gretchenScale = 0;
@@ -1500,6 +1560,10 @@
       playSoftClick();
       const item = SHOP_ITEMS.find(i => i.id === id);
       if (!item || item.freeDefault || save.ownedItems.includes(id)) return;
+      if (item.requiresComboCount && (!Array.isArray(save.counterSuitCombos) || save.counterSuitCombos.length < item.requiresComboCount)) {
+        showToast(`Erst ab ${item.requiresComboCount} Gegenklage-Kombinationen verfügbar.`);
+        return;
+      }
       if (save.points < item.cost) { showToast('Zu wenig Punkte.'); return; }
       save.points -= item.cost;
       save.ownedItems.push(id);
