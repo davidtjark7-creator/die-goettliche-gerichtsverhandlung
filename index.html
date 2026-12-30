@@ -668,7 +668,7 @@
         faustDelta: -1,
         gretchenDelta: -1,
         verdictTitle: 'Mitschuld am Bruch der Familie',
-        verdictText: 'Valentins Tod belastet nicht nur die Tatwaffe, sondern auch die Stimme, die zum Stoß trieb.'
+        verdictText: 'Valentins Tod belastet nicht nur den Täter, sondern auch die Stimme, die zum Stoß trieb.'
       },
       {
         id: 'kerker_manipulation',
@@ -680,6 +680,37 @@
         verdictText: 'Margaretes Rettung wird bestätigt; eine bloße Rüge bindet Mephistopheles nicht dauerhaft, doch der Pakt verliert hier seine Wirkung.'
       }
     ];
+
+    const COUNTER_SUIT_VERDICTS = {
+      betrug_wette: {
+        verdictTitle: 'Aussetzung des Pakts',
+        verdictText: 'Das Tribunal erklärt den Anspruch aus der Wette für vorläufig unvollstreckbar, weil die Prüfung durch gezielte Verführung verfälscht wurde.'
+      },
+      valentin_anstiftung: {
+        verdictTitle: 'Mitschuld am Bruch der Familie',
+        verdictText: 'Valentins Tod belastet nicht nur den Täter, sondern auch die Stimme, die zum Stoß trieb – der Ankläger trägt Mitverantwortung für das Blutvergießen.'
+      },
+      kerker_manipulation: {
+        verdictTitle: 'Rüge im Kerker – Gnade für Margarete',
+        verdictText: 'Margaretes Rettung wird bestätigt; die Zuspitzung im Kerker wird als Verstoß gegen die Fairness gewertet, bindet Mephistopheles aber noch nicht dauerhaft.'
+      },
+      'betrug_wette+valentin_anstiftung': {
+        verdictTitle: 'Mitschuld am Bruch der Familie',
+        verdictText: 'Valentins Tod belastet nicht nur den Täter, sondern auch die Stimme, die zum Stoß trieb – der Anspruch aus der Wette wird zusätzlich ausgesetzt.'
+      },
+      'betrug_wette+kerker_manipulation': {
+        verdictTitle: 'Verwirkte Prüfung – Rettung im Kerker',
+        verdictText: 'Wette und Kerker-Manipulation wiegen gemeinsam zu schwer: Die Vollstreckung ruht, und Margarete wird von der Verdammnis ausgenommen.'
+      },
+      'kerker_manipulation+valentin_anstiftung': {
+        verdictTitle: 'Schwere Mitverantwortung',
+        verdictText: 'Von der Nacht vor Gretchens Tür bis zum Gitter des Kerkers hat der Ankläger das Leid verschärft; Margaretes Gnade bleibt bestehen.'
+      },
+      'betrug_wette+kerker_manipulation+valentin_anstiftung': {
+        verdictTitle: 'Entzug des Anklagerechts',
+        verdictText: 'Wette, Duell und Kerker belegen ein Muster aktiver Verführung: Mephistopheles verliert jede Handhabe, der Pakt ist ausgesetzt, Margarete ist gerettet.'
+      }
+    };
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -1843,20 +1874,21 @@
 
       const comboKey = selected.map(c => c.id).sort().join('+');
       const comboLabel = selected.map(c => c.title).join(' + ');
-      const lead = selected[selected.length - 1];
+      const fallback = selected[selected.length - 1];
+      const verdict = COUNTER_SUIT_VERDICTS[comboKey] || fallback;
 
       if (!Array.isArray(save.counterSuitCombos)) save.counterSuitCombos = [];
       if (!save.counterSuitCombos.some(entry => entry.key === comboKey)) {
         save.counterSuitCombos.push({
           key: comboKey,
           label: comboLabel,
-          verdict: lead.verdictTitle
+          verdict: verdict.verdictTitle
         });
         persistSave();
       }
 
-      state.counterSuitVerdict = lead;
-      state.decisionLog.push(`Gegenklage (Gott): ${comboLabel} → ${lead.verdictTitle}`);
+      state.counterSuitVerdict = verdict;
+      state.decisionLog.push(`Gegenklage (Gott): ${comboLabel} → ${verdict.verdictTitle}`);
       state.endingId = 'secret_mephisto';
       state.view = 'ending';
       render();
