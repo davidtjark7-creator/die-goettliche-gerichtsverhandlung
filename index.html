@@ -555,7 +555,6 @@
   <script>
     const SAVE_KEY = 'goettliche_gerichtsverhandlung_v16';
     const MAX_EXPOSED_MEPHISTO = 5;
-    const MAX_ACHIEVEMENT_POINTS = 225;
     const REGULAR_ENDING_IDS = ['canon', 'hell', 'split_mercy', 'earthly'];
 
     const DEFAULT_SAVE = {
@@ -635,10 +634,6 @@
       return REGULAR_ENDING_IDS.every(id => save.unlockedEndings.includes(id));
     }
 
-    function hasUnlockedTwoCounterCombos() {
-      return Array.isArray(save.counterSuitCombos) && save.counterSuitCombos.length >= 2;
-    }
-
     let audioCtx = null;
 
     function ensureAudioContext() {
@@ -704,6 +699,29 @@
       { id: 'three_endings', title: 'Kenner des Tribunals', desc: 'Mindestens 3 verschiedene Enden erspielen.', reward: 60 },
       { id: 'close_call_5', title: 'Knapp daneben', desc: 'Ende V freigeschaltet, aber im Durchgang nur 4 statt 5 Hinweise gegen Mephistopheles gesammelt.', reward: 20, secret: true }
     ];
+
+    function getTotalAchievementPoints() {
+      return ACHIEVEMENTS.reduce((sum, a) => sum + (a.reward || 0), 0);
+    }
+
+    function getEarnedAchievementPoints() {
+      const earnedIds = new Set(Array.isArray(save.achievements) ? save.achievements : []);
+      return ACHIEVEMENTS.reduce((sum, a) => (earnedIds.has(a.id) ? sum + (a.reward || 0) : sum), 0);
+    }
+
+    function getRemainingAchievementPoints() {
+      return Math.max(0, getTotalAchievementPoints() - getEarnedAchievementPoints());
+    }
+
+    function getMaxAllowedPointsForCurrentSave() {
+      return getEarnedAchievementPoints() + getRemainingAchievementPoints();
+    }
+
+    function isPointsCheated() {
+      const pts = Number(save.points);
+      if (!Number.isFinite(pts) || pts < 0) return true;
+      return pts > getMaxAllowedPointsForCurrentSave();
+    }
 
     const CLASSIC_THEME = {
       id: 'theme_classic',
@@ -1105,9 +1123,11 @@
       }
 
       if (state.view === 'cheater_check') {
+        const remaining = getRemainingAchievementPoints();
+        const total = getTotalAchievementPoints();
         app.innerHTML = `
           <h1>Du bist natürlich kein Schummler, oder?</h1>
-          <p class="subtitle">Du hast dir <strong>${save.points} Punkte</strong> eingetragen – regulär sind höchstens ${MAX_ACHIEVEMENT_POINTS} möglich.</p>
+          <p class="subtitle">Du hast dir <strong>${save.points} Punkte</strong> eingetragen – aus den noch offenen Erfolgen sind höchstens <strong>${remaining} Punkte</strong> zusätzlich erreichbar (${total} gesamt).</p>
           <div class="menu-actions">
             <button class="primary-btn" onclick="confirmNotCheater()">Ja</button>
             <button class="secondary-btn" onclick="goMenu()">Nein</button>
@@ -1248,10 +1268,12 @@
       if (state.view === 'shop') {
         const comboCount = Array.isArray(save.counterSuitCombos) ? save.counterSuitCombos.length : 0;
         const visibleItems = SHOP_ITEMS.filter(item => !item.requiresComboCount || comboCount >= item.requiresComboCount);
+        const remainingAchPts = getRemainingAchievementPoints();
+        const totalAchPts = getTotalAchievementPoints();
 
         app.innerHTML = `
           <h1>Shop</h1>
-          <p class="subtitle">Aktueller Stand: <strong>${save.points} Punkte</strong> · Verbleibende Zurück-Ladungen: <strong>${save.undoCharges}</strong> (insgesamt ${MAX_ACHIEVEMENT_POINTS} Pkt. über Erfolge möglich). Zum klassischen Hintergrund kannst du jederzeit zurückkehren.</p>
+          <p class="subtitle">Aktueller Stand: <strong>${save.points} Punkte</strong> · Verbleibende Zurück-Ladungen: <strong>${save.undoCharges}</strong> (noch <strong>${remainingAchPts} Pkt.</strong> über offene Erfolge erreichbar, ${totalAchPts} gesamt). Zum klassischen Hintergrund kannst du jederzeit zurückkehren.</p>
           <div class="grid-cards">
             ${visibleItems.map(item => {
               const isConsumable = item.type === 'consumable';
@@ -1681,7 +1703,9 @@
           undoCharges: Number.isFinite(Number(parsed.undoCharges)) ? Math.max(0, Math.floor(Number(parsed.undoCharges))) : 0
         };
         persistSave();
-        if (Number(save.points) > MAX_ACHIEVEMENT_POINTS) {
+        if (isPointsCheated()) {
+          state.isCheater = true;
+          state.showCheaterMessage = false;
           state.view = 'cheater_check';
           render();
           return;
@@ -1697,6 +1721,8 @@
       if (!confirm('Wirklich gesamten Fortschritt, Punkte und gekaufte Designs löschen?')) return;
       save = { ...DEFAULT_SAVE };
       persistSave();
+      state.isCheater = false;
+      state.showCheaterMessage = false;
       showToast('Speicherstand zurückgesetzt.');
       render();
     };
