@@ -563,6 +563,7 @@
       achievements: [],
       ownedItems: [],
       counterSuitCombos: [],
+      undoCharges: 0,
       activeTheme: 'default',
       soundEnabled: false,
       twoPlayerMode: true
@@ -613,7 +614,8 @@
         return {
           ...DEFAULT_SAVE,
           ...raw,
-          counterSuitCombos: Array.isArray(raw.counterSuitCombos) ? raw.counterSuitCombos : []
+          counterSuitCombos: Array.isArray(raw.counterSuitCombos) ? raw.counterSuitCombos : [],
+          undoCharges: Number.isFinite(Number(raw.undoCharges)) ? Math.max(0, Math.floor(Number(raw.undoCharges))) : 0
         };
       } catch {
         return { ...DEFAULT_SAVE };
@@ -726,6 +728,14 @@
         desc: 'Schaltet im Enden-Menü den Direktknopf ins Verurteilungs-/Gegenklage-Menü frei (erfordert alle regulären Enden).',
         cost: 30,
         requiresComboCount: 2
+      },
+      {
+        id: 'undo_charges_3',
+        type: 'consumable',
+        undoGrant: 3,
+        title: '3× Zurück-Knopf (Entscheidung korrigieren)',
+        desc: 'Erlaubt es dir in der Verhandlung, genau eine Entscheidung rückgängig zu machen, falls du dich verdrückt hast.',
+        cost: 15
       }
     ];
 
@@ -802,6 +812,7 @@
       counterSuitCharges: [],
       counterSuitVerdict: null,
       decisionLog: [],
+      historyStack: [],
       lastConsequence: '',
       lastRebuttal: null,
       activeTab: 'summary',
@@ -1223,10 +1234,11 @@
 
         app.innerHTML = `
           <h1>Shop</h1>
-          <p class="subtitle">Aktueller Stand: <strong>${save.points} Punkte</strong> (insgesamt 205 Pkt. über Erfolge möglich, 190 Pkt. für alle kaufbaren Items). Zum klassischen Hintergrund kannst du jederzeit zurückkehren.</p>
+          <p class="subtitle">Aktueller Stand: <strong>${save.points} Punkte</strong> · Verbleibende Zurück-Ladungen: <strong>${save.undoCharges}</strong> (insgesamt 205 Pkt. über Erfolge möglich). Zum klassischen Hintergrund kannst du jederzeit zurückkehren.</p>
           <div class="grid-cards">
             ${visibleItems.map(item => {
-              const owned = item.freeDefault || save.ownedItems.includes(item.id);
+              const isConsumable = item.type === 'consumable';
+              const owned = !isConsumable && (item.freeDefault || save.ownedItems.includes(item.id));
               const active = item.type === 'theme' && save.activeTheme === item.themeClass;
               let btn = !owned
                 ? `<button class="primary-btn" onclick="buyItem('${item.id}')">Kaufen (${item.cost} Pkt.)</button>`
@@ -1237,8 +1249,10 @@
                     : `<span class="tag unlocked-badge">In Enden-Übersicht</span>`;
               const statusTag = item.freeDefault
                 ? '<span class="tag unlocked-badge">Standard</span>'
-                : (owned ? '<span class="tag unlocked-badge">Gekauft</span>' : `<span class="tag">${item.cost} Pkt.</span>`);
-              const typeLabel = item.type === 'theme' ? 'Design' : item.type === 'feature' ? 'Erweiterung' : 'Hinweis';
+                : isConsumable
+                  ? `<span class="tag">${save.undoCharges} übrig</span>`
+                  : (owned ? '<span class="tag unlocked-badge">Gekauft</span>' : `<span class="tag">${item.cost} Pkt.</span>`);
+              const typeLabel = item.type === 'theme' ? 'Design' : item.type === 'feature' ? 'Erweiterung' : item.type === 'consumable' ? 'Hilfe' : 'Hinweis';
               return `<div class="info-card"><div><div class="tag-row" style="margin-bottom:8px;"><span class="tag">${typeLabel}</span>${statusTag}</div><h3>${escapeHtml(item.title)}</h3><p style="margin-top:6px;">${escapeHtml(item.desc)}</p></div><div>${btn}</div></div>`;
             }).join('')}
           </div>
@@ -1268,6 +1282,8 @@
         const lines = s.dialogue(state.role);
         const choices = s.choices(state.role);
         const tabText = s.dossier[state.activeTab];
+        const canUndo = save.undoCharges > 0 && state.historyStack.length > 0;
+
         app.innerHTML = `
           <div class="turn-banner">
             <span><strong>Am Zug:</strong> ${state.role} – ${state.sessionTwoPlayerMode ? '2-Spieler-Duell (Modus & Seite gesperrt)' : '1-Spieler-Solo (Modus & Seite gesperrt)'}</span>
@@ -1303,6 +1319,7 @@
             ${choices.map((c, idx) => `<button class="choice-btn" onclick="choose(${idx})">${escapeHtml(c.label)}</button>`).join('')}
           </div>
           <div class="menu-actions">
+            ${canUndo ? `<button class="primary-btn" onclick="undoLastChoice()">Eine Entscheidung zurück (${save.undoCharges} übrig)</button>` : ''}
             <button class="secondary-btn" onclick="confirmExitToMenu()">Verhandlung abbrechen &amp; ins Hauptmenü</button>
           </div>
         `;
@@ -1419,6 +1436,7 @@
       if (!confirm('Laufende Verhandlung wirklich abbrechen? Der aktuelle Durchgang geht verloren.')) return;
       state.sceneId = null;
       state.decisionLog = [];
+      state.historyStack = [];
       state.view = 'menu';
       render();
     };
@@ -1443,6 +1461,7 @@
       state.faustStandsGround = false;
       state.counterSuitCharges = [];
       state.counterSuitVerdict = null;
+      state.historyStack = [];
       state.decisionLog = ['Direktzugriff aus Enden-Menü (Gegenklage)'];
       state.view = 'counter_suit';
       render();
@@ -1454,6 +1473,7 @@
       state.counterSuitCharges = []; state.counterSuitVerdict = null;
       state.usedGott = false; state.usedMephisto = false;
       state.decisionLog = [];
+      state.historyStack = [];
       state.lastConsequence = ''; state.lastRebuttal = null; state.view = 'role'; render();
     };
     window.selectRole = (role) => {
@@ -1464,6 +1484,7 @@
       state.usedMephisto = role === 'Mephisto';
       state.sceneId = 'faust_pact';
       state.decisionLog = [];
+      state.historyStack = [];
       state.activeTab = 'summary';
       state.view = 'scene';
       render();
@@ -1473,6 +1494,22 @@
       playSoftClick();
       const scene = SCENES[state.sceneId];
       const choice = scene.choices(state.role)[idx];
+
+      state.historyStack.push({
+        view: state.view,
+        sceneId: state.sceneId,
+        role: state.role,
+        faustScale: state.faustScale,
+        gretchenScale: state.gretchenScale,
+        exposedMephisto: state.exposedMephisto,
+        faustStandsGround: state.faustStandsGround,
+        usedGott: state.usedGott,
+        usedMephisto: state.usedMephisto,
+        lastConsequence: state.lastConsequence,
+        lastRebuttal: state.lastRebuttal ? { ...state.lastRebuttal } : null,
+        decisionLog: [...state.decisionLog]
+      });
+
       state.decisionLog.push(`${scene.title} (${state.role})`);
       state.faustScale += choice.faustDelta || 0;
       state.gretchenScale += choice.gretchenDelta || 0;
@@ -1508,6 +1545,30 @@
         if (state.role === 'Gott') state.usedGott = true;
         if (state.role === 'Mephisto') state.usedMephisto = true;
       }
+      render();
+    };
+    window.undoLastChoice = () => {
+      playSoftClick();
+      if (save.undoCharges <= 0 || state.historyStack.length === 0) return;
+      const snap = state.historyStack.pop();
+      save.undoCharges -= 1;
+      persistSave();
+
+      state.view = snap.view;
+      state.sceneId = snap.sceneId;
+      state.role = snap.role;
+      state.faustScale = snap.faustScale;
+      state.gretchenScale = snap.gretchenScale;
+      state.exposedMephisto = snap.exposedMephisto;
+      state.faustStandsGround = snap.faustStandsGround;
+      state.usedGott = snap.usedGott;
+      state.usedMephisto = snap.usedMephisto;
+      state.lastConsequence = snap.lastConsequence;
+      state.lastRebuttal = snap.lastRebuttal;
+      state.decisionLog = snap.decisionLog;
+      state.activeTab = 'summary';
+
+      showToast(`Entscheidung zurückgesetzt (${save.undoCharges} Ladungen übrig).`);
       render();
     };
     window.toggleCounterCharge = (id) => {
@@ -1559,17 +1620,24 @@
     window.buyItem = (id) => {
       playSoftClick();
       const item = SHOP_ITEMS.find(i => i.id === id);
-      if (!item || item.freeDefault || save.ownedItems.includes(id)) return;
+      if (!item || item.freeDefault) return;
+      if (item.type !== 'consumable' && save.ownedItems.includes(id)) return;
       if (item.requiresComboCount && (!Array.isArray(save.counterSuitCombos) || save.counterSuitCombos.length < item.requiresComboCount)) {
         showToast(`Erst ab ${item.requiresComboCount} Gegenklage-Kombinationen verfügbar.`);
         return;
       }
       if (save.points < item.cost) { showToast('Zu wenig Punkte.'); return; }
       save.points -= item.cost;
-      save.ownedItems.push(id);
-      if (item.type === 'theme') save.activeTheme = item.themeClass;
+      if (item.type === 'consumable') {
+        save.undoCharges = (save.undoCharges || 0) + (item.undoGrant || 1);
+      } else {
+        save.ownedItems.push(id);
+        if (item.type === 'theme') save.activeTheme = item.themeClass;
+      }
       persistSave();
-      showToast(`Gekauft: ${item.title}`);
+      showToast(item.type === 'consumable'
+        ? `Gekauft: ${item.title} (${save.undoCharges} Ladungen)`
+        : `Gekauft: ${item.title}`);
       render();
     };
     window.equipTheme = (t) => {
@@ -1591,7 +1659,8 @@
         save = {
           ...DEFAULT_SAVE,
           ...parsed,
-          counterSuitCombos: Array.isArray(parsed.counterSuitCombos) ? parsed.counterSuitCombos : []
+          counterSuitCombos: Array.isArray(parsed.counterSuitCombos) ? parsed.counterSuitCombos : [],
+          undoCharges: Number.isFinite(Number(parsed.undoCharges)) ? Math.max(0, Math.floor(Number(parsed.undoCharges))) : 0
         };
         persistSave();
         if (Number(save.points) >= 206) {
