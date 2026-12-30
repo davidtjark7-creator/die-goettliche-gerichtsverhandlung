@@ -564,6 +564,7 @@
       ownedItems: [],
       counterSuitCombos: [],
       undoCharges: 0,
+      purchasedUndoShop: false,
       activeTheme: 'default',
       soundEnabled: false,
       twoPlayerMode: true
@@ -611,11 +612,13 @@
     function loadSave() {
       try {
         const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
+        const undoCharges = Number.isFinite(Number(raw.undoCharges)) ? Math.max(0, Math.floor(Number(raw.undoCharges))) : 0;
         return {
           ...DEFAULT_SAVE,
           ...raw,
           counterSuitCombos: Array.isArray(raw.counterSuitCombos) ? raw.counterSuitCombos : [],
-          undoCharges: Number.isFinite(Number(raw.undoCharges)) ? Math.max(0, Math.floor(Number(raw.undoCharges))) : 0
+          undoCharges,
+          purchasedUndoShop: Boolean(raw.purchasedUndoShop) || undoCharges > 0
         };
       } catch {
         return { ...DEFAULT_SAVE };
@@ -632,6 +635,14 @@
 
     function hasAllRegularEndings() {
       return REGULAR_ENDING_IDS.every(id => save.unlockedEndings.includes(id));
+    }
+
+    function canEarnNoUndoAchievement() {
+      const undoShopItem = SHOP_ITEMS.find(i => i.id === 'undo_charges_3');
+      if (!undoShopItem) return false;
+      const comboCount = Array.isArray(save.counterSuitCombos) ? save.counterSuitCombos.length : 0;
+      const shopUnlocked = !undoShopItem.requiresComboCount || comboCount >= undoShopItem.requiresComboCount;
+      return shopUnlocked && Boolean(save.purchasedUndoShop);
     }
 
     let audioCtx = null;
@@ -697,6 +708,10 @@
       { id: 'read_evidence', title: 'Aktenkundig', desc: 'In einer Akte „Beweise“ oder „Originalzitat“ öffnen.', reward: 15 },
       { id: 'find_secret', title: 'Geheimnis gelüftet', desc: 'Ein geheimes Ende freischalten.', reward: 50 },
       { id: 'three_endings', title: 'Kenner des Tribunals', desc: 'Mindestens 3 verschiedene Enden erspielen.', reward: 60 },
+      { id: 'cold_calculator', title: 'Kalter Rechner', desc: 'Als Mephisto Ende II („Her zu mir!“) freischalten, ohne im Kerker-Wendepunkt nachzugeben.', reward: 25 },
+      { id: 'balanced_scale', title: 'Die Waage hält', desc: 'Ein Ende erreichen, bei dem mindestens eine Waage am Schluss exakt bei 0 steht.', reward: 20 },
+      { id: 'honest_skin', title: 'Ehrliche Haut', desc: 'Nach einer Schummler-Rückfrage auf „Nein“ klicken und den Speicherstand zurücksetzen.', reward: 10 },
+      { id: 'no_undo_needed', title: 'Ich schaffe das auch so', desc: 'Ein Spiel beenden, ohne Zurück-Ladungen zu nutzen – erst erreichbar, nachdem du im Shop Zurück-Ladungen kaufen konntest.', reward: 20 },
       { id: 'close_call_5', title: 'Knapp daneben', desc: 'Ende V freigeschaltet, aber im Durchgang nur 4 statt 5 Hinweise gegen Mephistopheles gesammelt.', reward: 20, secret: true }
     ];
 
@@ -823,6 +838,8 @@
       sessionTwoPlayerMode: true,
       isCheater: false,
       showCheaterMessage: false,
+      wasCheaterCheck: false,
+      usedUndoInRun: false,
       usedGott: false,
       usedMephisto: false,
       sceneId: null,
@@ -1135,7 +1152,7 @@
           <p class="subtitle">Du hast dir <strong>${save.points} Punkte</strong> eingetragen – ${hint}</p>
           <div class="menu-actions">
             <button class="primary-btn" onclick="confirmNotCheater()">Ja</button>
-            <button class="secondary-btn" onclick="goMenu()">Nein</button>
+            <button class="secondary-btn" onclick="denyCheaterCheck()">Nein</button>
           </div>
         `;
         return;
@@ -1412,6 +1429,15 @@
         if (ending.secret) grantAchievement('find_secret');
         if (ending.id === 'secret_mephisto' && state.exposedMephisto === 4) grantAchievement('close_call_5');
         if (save.unlockedEndings.length >= 3) grantAchievement('three_endings');
+        if (state.usedMephisto && ending.id === 'hell' && !state.faustStandsGround) {
+          grantAchievement('cold_calculator');
+        }
+        if (state.faustScale === 0 || state.gretchenScale === 0) {
+          grantAchievement('balanced_scale');
+        }
+        if (canEarnNoUndoAchievement() && !state.usedUndoInRun) {
+          grantAchievement('no_undo_needed');
+        }
         persistSave();
         updateChrome();
         playJudgmentBell();
@@ -1472,6 +1498,13 @@
       playSoftClick();
       state.isCheater = true;
       state.showCheaterMessage = false;
+      state.wasCheaterCheck = false;
+      state.view = 'menu';
+      render();
+    };
+    window.denyCheaterCheck = () => {
+      playSoftClick();
+      state.wasCheaterCheck = true;
       state.view = 'menu';
       render();
     };
@@ -1500,6 +1533,7 @@
       state.sessionTwoPlayerMode = false;
       state.usedGott = true;
       state.usedMephisto = false;
+      state.usedUndoInRun = false;
       state.faustScale = 0;
       state.gretchenScale = 0;
       state.exposedMephisto = MAX_EXPOSED_MEPHISTO;
@@ -1517,6 +1551,7 @@
       state.exposedMephisto = 0; state.faustStandsGround = false;
       state.counterSuitCharges = []; state.counterSuitVerdict = null;
       state.usedGott = false; state.usedMephisto = false;
+      state.usedUndoInRun = false;
       state.decisionLog = [];
       state.historyStack = [];
       state.lastConsequence = ''; state.lastRebuttal = null; state.view = 'role'; render();
@@ -1527,6 +1562,7 @@
       state.sessionTwoPlayerMode = Boolean(save.twoPlayerMode);
       state.usedGott = role === 'Gott';
       state.usedMephisto = role === 'Mephisto';
+      state.usedUndoInRun = false;
       state.sceneId = 'faust_pact';
       state.decisionLog = [];
       state.historyStack = [];
@@ -1597,6 +1633,7 @@
       if (save.undoCharges <= 0 || state.historyStack.length === 0) return;
       const snap = state.historyStack.pop();
       save.undoCharges -= 1;
+      state.usedUndoInRun = true;
       persistSave();
 
       state.view = snap.view;
@@ -1675,6 +1712,7 @@
       save.points -= item.cost;
       if (item.type === 'consumable') {
         save.undoCharges = (save.undoCharges || 0) + (item.undoGrant || 1);
+        if (id === 'undo_charges_3') save.purchasedUndoShop = true;
       } else {
         save.ownedItems.push(id);
         if (item.type === 'theme') save.activeTheme = item.themeClass;
@@ -1701,16 +1739,19 @@
       playSoftClick();
       try {
         const parsed = JSON.parse(document.getElementById('save-json').value);
+        const undoCharges = Number.isFinite(Number(parsed.undoCharges)) ? Math.max(0, Math.floor(Number(parsed.undoCharges))) : 0;
         save = {
           ...DEFAULT_SAVE,
           ...parsed,
           counterSuitCombos: Array.isArray(parsed.counterSuitCombos) ? parsed.counterSuitCombos : [],
-          undoCharges: Number.isFinite(Number(parsed.undoCharges)) ? Math.max(0, Math.floor(Number(parsed.undoCharges))) : 0
+          undoCharges,
+          purchasedUndoShop: Boolean(parsed.purchasedUndoShop) || undoCharges > 0
         };
         persistSave();
         if (isPointsCheated()) {
           state.isCheater = true;
           state.showCheaterMessage = false;
+          state.wasCheaterCheck = false;
           state.view = 'cheater_check';
           render();
           return;
@@ -1724,11 +1765,17 @@
     window.resetSave = () => {
       playSoftClick();
       if (!confirm('Wirklich gesamten Fortschritt, Punkte und gekaufte Designs löschen?')) return;
+      const earnedHonest = state.wasCheaterCheck;
       save = { ...DEFAULT_SAVE };
-      persistSave();
       state.isCheater = false;
       state.showCheaterMessage = false;
-      showToast('Speicherstand zurückgesetzt.');
+      state.wasCheaterCheck = false;
+      persistSave();
+      if (earnedHonest) {
+        grantAchievement('honest_skin');
+      } else {
+        showToast('Speicherstand zurückgesetzt.');
+      }
       render();
     };
 
