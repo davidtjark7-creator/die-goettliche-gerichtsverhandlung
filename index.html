@@ -637,6 +637,9 @@
 
     const DEFAULT_SAVE = {
       points: 0,
+      spentPoints: 0,
+      lastKnownPoints: 0,
+      lastKnownEarnedPoints: 0,
       unlockedEndings: [],
       achievements: [],
       ownedItems: [],
@@ -687,23 +690,127 @@
         .replace(/'/g, '&#39;');
     }
 
+    const CLASSIC_THEME = {
+      id: 'theme_classic',
+      type: 'theme',
+      themeClass: 'default',
+      title: 'Design: Klassischer Gerichtssaal',
+      desc: 'Der ursprüngliche dunkle Violett-Gold-Hintergrund des Spiels.',
+      cost: 0,
+      freeDefault: true
+    };
+
+    const SHOP_ITEMS = [
+      CLASSIC_THEME,
+      { id: 'theme_cathedral', type: 'theme', themeClass: 'theme-cathedral', title: 'Design: Nächtliche Kathedrale', desc: 'Tiefblaues Gewölbe mit kühlem Licht.', cost: 25 },
+      { id: 'theme_torch', type: 'theme', themeClass: 'theme-torch', title: 'Design: Kerkerfackel', desc: 'Warmes Fackellicht im Stil der Kerkerszene.', cost: 25 },
+      { id: 'theme_heaven', type: 'theme', themeClass: 'theme-heaven', title: 'Design: Goldener Himmel', desc: 'Helleres, feierliches Tribunal-Ambiente mit hohem Kontrast.', cost: 35 },
+      { id: 'theme_inferno', type: 'theme', themeClass: 'theme-inferno', title: 'Design: Höllenfeuer', desc: 'Dunkles Karmesinrot für die Anklagebank.', cost: 35 },
+      { id: 'theme_moonlight', type: 'theme', themeClass: 'theme-moonlight', title: 'Design: Studierzimmer bei Mondlicht', desc: 'Kühles Nachtblau mit silbrigem Goldschimmer.', cost: 30 },
+      { id: 'theme_walpurgis', type: 'theme', themeClass: 'theme-walpurgis', title: 'Design: Walpurgisnacht', desc: 'Smaragdgrün und dunkles Violett für die Brocken-Atmosphäre.', cost: 35 },
+      { id: 'theme_seal', type: 'theme', themeClass: 'theme-seal', title: 'Design: Blutrotes Siegel', desc: 'Tiefes Weinrot und Messing wie ein frisch gesiegeltes Urteil.', cost: 40 },
+      { id: 'theme_pale_yellow', type: 'theme', themeClass: 'theme-pale-yellow', title: 'Design: Hellgelb & Braun', desc: 'Helle gelbe Fläche mit klaren braunen Rändern.', cost: 30 },
+      { id: 'hint_secret_5', type: 'hint', title: 'Hinweis: Geheimes Ende V', desc: 'Zeigt in der Enden-Übersicht den Weg zur Gegenklage.', cost: 20, hintText: 'Sammle in Akt I mindestens 2 Punkte gegen Mephistopheles (Wette anfechten oder Valentin-Anstiftung) und nimm in der Nachverhandlung die Gegenklage an.' },
+      { id: 'hint_secret_6', type: 'hint', title: 'Hinweis: Geheimes Ende VI', desc: 'Zeigt in der Enden-Übersicht den Weg zu „Buße bricht den Pakt“.', cost: 20, hintText: 'Wähle im Kerker-Wendepunkt „Bleiben statt fliehen“ (oder „Spöttische Buße“) und halte Margaretes Waage bei höchstens 0 (nicht in die schwere Verdammnis).' },
+      {
+        id: 'counter_suit_shortcut_btn',
+        type: 'feature',
+        title: 'Enden-Knopf: Direkte Gegenklage',
+        desc: 'Schaltet im Enden-Menü den Direktknopf ins Verurteilungs-/Gegenklage-Menü frei (erfordert alle regulären Enden).',
+        cost: 30,
+        requiresComboCount: 2
+      },
+      {
+        id: 'undo_charges_3',
+        type: 'consumable',
+        undoGrant: 3,
+        title: '3× Zurück-Knopf (Entscheidung korrigieren)',
+        desc: 'Erlaubt es dir in der Verhandlung, genau eine Entscheidung rückgängig zu machen, falls du dich verdrückt hast.',
+        cost: 15
+      }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: 'first_run', title: 'Erstes Urteil', desc: 'Eine vollständige Gerichtsverhandlung beenden.', reward: 30 },
+      { id: 'play_gott', title: 'Stimme des Himmels', desc: 'Ein Spiel mit Gott-Zügen beenden.', reward: 25 },
+      { id: 'play_mephisto', title: 'Advokat der Hölle', desc: 'Ein Spiel mit Mephisto-Zügen beenden.', reward: 25 },
+      { id: 'read_evidence', title: 'Aktenkundig', desc: 'In einer Akte „Beweise“ oder „Originalzitat“ öffnen.', reward: 15 },
+      { id: 'find_secret', title: 'Geheimnis gelüftet', desc: 'Ein geheimes Ende freischalten.', reward: 50 },
+      { id: 'three_endings', title: 'Kenner des Tribunals', desc: 'Mindestens 3 verschiedene Enden erspielen.', reward: 60 },
+      { id: 'cold_calculator', title: 'Kalter Rechner', desc: 'Als Mephisto Ende II („Her zu mir!“) freischalten, ohne im Kerker-Wendepunkt nachzugeben.', reward: 25 },
+      { id: 'balanced_scale', title: 'Die Waage hält', desc: 'Ein Ende erreichen, bei dem mindestens eine Waage am Schluss exakt bei 0 steht.', reward: 20 },
+      { id: 'honest_skin', title: 'Ehrliche Haut', desc: 'Nach einer Schummler-Rückfrage auf „Nein“ klicken und die Punkte zurücksetzen.', reward: 10 },
+      { id: 'no_undo_needed', title: 'Ich schaffe das auch so', desc: 'Ein Spiel beenden, ohne Zurück-Ladungen zu nutzen – erst erreichbar, nachdem du im Shop Zurück-Ladungen kaufen konntest.', reward: 20 },
+      { id: 'close_call_5', title: 'Knapp daneben', desc: 'Ende V freigeschaltet, aber im Durchgang nur 4 statt 5 Hinweise gegen Mephistopheles gesammelt.', reward: 20, secret: true }
+    ];
+
+    function getEarnedAchievementPoints(saveObj = save) {
+      const earnedIds = new Set(Array.isArray(saveObj.achievements) ? saveObj.achievements : []);
+      return ACHIEVEMENTS.reduce((sum, a) => (earnedIds.has(a.id) ? sum + (a.reward || 0) : sum), 0);
+    }
+
+    function getMinOwnedItemsCost(saveObj = save) {
+      const owned = new Set(Array.isArray(saveObj.ownedItems) ? saveObj.ownedItems : []);
+      return SHOP_ITEMS.reduce((sum, item) => {
+        if (item.freeDefault || item.type === 'consumable') return sum;
+        return owned.has(item.id) ? sum + (item.cost || 0) : sum;
+      }, 0);
+    }
+
+    function normalizeSaveState(raw) {
+      const base = raw && typeof raw === 'object' ? raw : {};
+      const ownedItems = Array.isArray(base.ownedItems) ? base.ownedItems : [];
+      const achievements = Array.isArray(base.achievements) ? base.achievements : [];
+      const unlockedEndings = Array.isArray(base.unlockedEndings) ? base.unlockedEndings : [];
+      const counterSuitCombos = Array.isArray(base.counterSuitCombos) ? base.counterSuitCombos : [];
+      const undoCharges = Number.isFinite(Number(base.undoCharges)) ? Math.max(0, Math.floor(Number(base.undoCharges))) : 0;
+
+      const minOwnedCost = getMinOwnedItemsCost({ ownedItems });
+      const hasSpentField = Number.isFinite(Number(base.spentPoints));
+      const rawSpent = hasSpentField ? Math.max(0, Math.floor(Number(base.spentPoints))) : minOwnedCost;
+      const spentPoints = Math.max(rawSpent, minOwnedCost);
+
+      const points = Number.isFinite(Number(base.points)) ? Math.max(0, Math.floor(Number(base.points))) : 0;
+      const earnedPts = getEarnedAchievementPoints({ achievements });
+
+      const lastKnownPoints = Number.isFinite(Number(base.lastKnownPoints))
+        ? Math.max(0, Math.floor(Number(base.lastKnownPoints)))
+        : points;
+      const lastKnownEarnedPoints = Number.isFinite(Number(base.lastKnownEarnedPoints))
+        ? Math.max(0, Math.floor(Number(base.lastKnownEarnedPoints)))
+        : earnedPts;
+
+      return {
+        ...DEFAULT_SAVE,
+        ...base,
+        points,
+        spentPoints,
+        lastKnownPoints,
+        lastKnownEarnedPoints,
+        unlockedEndings,
+        achievements,
+        ownedItems,
+        counterSuitCombos,
+        undoCharges,
+        purchasedUndoShop: Boolean(base.purchasedUndoShop) || undoCharges > 0
+      };
+    }
+
     function loadSave() {
       try {
         const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
-        const undoCharges = Number.isFinite(Number(raw.undoCharges)) ? Math.max(0, Math.floor(Number(raw.undoCharges))) : 0;
-        return {
-          ...DEFAULT_SAVE,
-          ...raw,
-          counterSuitCombos: Array.isArray(raw.counterSuitCombos) ? raw.counterSuitCombos : [],
-          undoCharges,
-          purchasedUndoShop: Boolean(raw.purchasedUndoShop) || undoCharges > 0
-        };
+        return normalizeSaveState(raw);
       } catch {
         return { ...DEFAULT_SAVE };
       }
     }
 
     let save = loadSave();
+
+    function syncTrackingBaseline() {
+      save.lastKnownPoints = Math.max(0, Math.floor(Number(save.points) || 0));
+      save.lastKnownEarnedPoints = getEarnedAchievementPoints(save);
+    }
 
     function persistSave() {
       try {
@@ -779,83 +886,50 @@
       });
     }
 
-    const ACHIEVEMENTS = [
-      { id: 'first_run', title: 'Erstes Urteil', desc: 'Eine vollständige Gerichtsverhandlung beenden.', reward: 30 },
-      { id: 'play_gott', title: 'Stimme des Himmels', desc: 'Ein Spiel mit Gott-Zügen beenden.', reward: 25 },
-      { id: 'play_mephisto', title: 'Advokat der Hölle', desc: 'Ein Spiel mit Mephisto-Zügen beenden.', reward: 25 },
-      { id: 'read_evidence', title: 'Aktenkundig', desc: 'In einer Akte „Beweise“ oder „Originalzitat“ öffnen.', reward: 15 },
-      { id: 'find_secret', title: 'Geheimnis gelüftet', desc: 'Ein geheimes Ende freischalten.', reward: 50 },
-      { id: 'three_endings', title: 'Kenner des Tribunals', desc: 'Mindestens 3 verschiedene Enden erspielen.', reward: 60 },
-      { id: 'cold_calculator', title: 'Kalter Rechner', desc: 'Als Mephisto Ende II („Her zu mir!“) freischalten, ohne im Kerker-Wendepunkt nachzugeben.', reward: 25 },
-      { id: 'balanced_scale', title: 'Die Waage hält', desc: 'Ein Ende erreichen, bei dem mindestens eine Waage am Schluss exakt bei 0 steht.', reward: 20 },
-      { id: 'honest_skin', title: 'Ehrliche Haut', desc: 'Nach einer Schummler-Rückfrage auf „Nein“ klicken und die Punkte zurücksetzen.', reward: 10 },
-      { id: 'no_undo_needed', title: 'Ich schaffe das auch so', desc: 'Ein Spiel beenden, ohne Zurück-Ladungen zu nutzen – erst erreichbar, nachdem du im Shop Zurück-Ladungen kaufen konntest.', reward: 20 },
-      { id: 'close_call_5', title: 'Knapp daneben', desc: 'Ende V freigeschaltet, aber im Durchgang nur 4 statt 5 Hinweise gegen Mephistopheles gesammelt.', reward: 20, secret: true }
-    ];
+    function getPointsCheatReason() {
+      const pts = Number(save.points);
+      const spent = Number(save.spentPoints);
+      if (!Number.isFinite(pts) || pts < 0) return 'negative_points';
+      if (!Number.isFinite(spent) || spent < 0) return 'negative_spent';
 
-    function getTotalAchievementPoints() {
-      return ACHIEVEMENTS.reduce((sum, a) => sum + (a.reward || 0), 0);
-    }
+      const earned = getEarnedAchievementPoints(save);
+      if (pts + spent > earned) return 'sum_exceeds_earned';
 
-    function getEarnedAchievementPoints() {
-      const earnedIds = new Set(Array.isArray(save.achievements) ? save.achievements : []);
-      return ACHIEVEMENTS.reduce((sum, a) => (earnedIds.has(a.id) ? sum + (a.reward || 0) : sum), 0);
-    }
+      const minOwnedCost = getMinOwnedItemsCost(save);
+      if (spent < minOwnedCost) return 'spent_below_owned';
 
-    function getRemainingAchievementPoints() {
-      return Math.max(0, getTotalAchievementPoints() - getEarnedAchievementPoints());
+      // Schutz gegen nachträgliches Hinzufügen von Punkten ohne passenden neuen Erfolg
+      const prevPts = Number.isFinite(Number(save.lastKnownPoints)) ? Math.max(0, Math.floor(Number(save.lastKnownPoints))) : pts;
+      const prevEarned = Number.isFinite(Number(save.lastKnownEarnedPoints)) ? Math.max(0, Math.floor(Number(save.lastKnownEarnedPoints))) : earned;
+      const earnedDelta = Math.max(0, earned - prevEarned);
+      if (pts > prevPts + earnedDelta) return 'points_injected';
+
+      return null;
     }
 
     function isPointsCheated() {
-      const pts = Number(save.points);
-      if (!Number.isFinite(pts) || pts < 0) return true;
-      const earned = getEarnedAchievementPoints();
-      const remaining = getRemainingAchievementPoints();
-      if (remaining === 0) {
-        return pts > earned;
-      }
-      return pts > earned + remaining;
+      return getPointsCheatReason() !== null;
     }
 
-    const CLASSIC_THEME = {
-      id: 'theme_classic',
-      type: 'theme',
-      themeClass: 'default',
-      title: 'Design: Klassischer Gerichtssaal',
-      desc: 'Der ursprüngliche dunkle Violett-Gold-Hintergrund des Spiels.',
-      cost: 0,
-      freeDefault: true
-    };
+    function addPoints(amount, source = 'achievement') {
+      const delta = Number(amount);
+      if (!Number.isFinite(delta) || delta <= 0) return false;
+      if (source !== 'achievement') return false;
+      save.points = Math.max(0, Math.floor(Number(save.points) || 0)) + Math.floor(delta);
+      syncTrackingBaseline();
+      return true;
+    }
 
-    const SHOP_ITEMS = [
-      CLASSIC_THEME,
-      { id: 'theme_cathedral', type: 'theme', themeClass: 'theme-cathedral', title: 'Design: Nächtliche Kathedrale', desc: 'Tiefblaues Gewölbe mit kühlem Licht.', cost: 25 },
-      { id: 'theme_torch', type: 'theme', themeClass: 'theme-torch', title: 'Design: Kerkerfackel', desc: 'Warmes Fackellicht im Stil der Kerkerszene.', cost: 25 },
-      { id: 'theme_heaven', type: 'theme', themeClass: 'theme-heaven', title: 'Design: Goldener Himmel', desc: 'Helleres, feierliches Tribunal-Ambiente mit hohem Kontrast.', cost: 35 },
-      { id: 'theme_inferno', type: 'theme', themeClass: 'theme-inferno', title: 'Design: Höllenfeuer', desc: 'Dunkles Karmesinrot für die Anklagebank.', cost: 35 },
-      { id: 'theme_moonlight', type: 'theme', themeClass: 'theme-moonlight', title: 'Design: Studierzimmer bei Mondlicht', desc: 'Kühles Nachtblau mit silbrigem Goldschimmer.', cost: 30 },
-      { id: 'theme_walpurgis', type: 'theme', themeClass: 'theme-walpurgis', title: 'Design: Walpurgisnacht', desc: 'Smaragdgrün und dunkles Violett für die Brocken-Atmosphäre.', cost: 35 },
-      { id: 'theme_seal', type: 'theme', themeClass: 'theme-seal', title: 'Design: Blutrotes Siegel', desc: 'Tiefes Weinrot und Messing wie ein frisch gesiegeltes Urteil.', cost: 40 },
-      { id: 'theme_pale_yellow', type: 'theme', themeClass: 'theme-pale-yellow', title: 'Design: Hellgelb & Braun', desc: 'Helle gelbe Fläche mit klaren braunen Rändern.', cost: 30 },
-      { id: 'hint_secret_5', type: 'hint', title: 'Hinweis: Geheimes Ende V', desc: 'Zeigt in der Enden-Übersicht den Weg zur Gegenklage.', cost: 20, hintText: 'Sammle in Akt I mindestens 2 Punkte gegen Mephistopheles (Wette anfechten oder Valentin-Anstiftung) und nimm in der Nachverhandlung die Gegenklage an.' },
-      { id: 'hint_secret_6', type: 'hint', title: 'Hinweis: Geheimes Ende VI', desc: 'Zeigt in der Enden-Übersicht den Weg zu „Buße bricht den Pakt“.', cost: 20, hintText: 'Wähle im Kerker-Wendepunkt „Bleiben statt fliehen“ (oder „Spöttische Buße“) und halte Margaretes Waage bei höchstens 0 (nicht in die schwere Verdammnis).' },
-      {
-        id: 'counter_suit_shortcut_btn',
-        type: 'feature',
-        title: 'Enden-Knopf: Direkte Gegenklage',
-        desc: 'Schaltet im Enden-Menü den Direktknopf ins Verurteilungs-/Gegenklage-Menü frei (erfordert alle regulären Enden).',
-        cost: 30,
-        requiresComboCount: 2
-      },
-      {
-        id: 'undo_charges_3',
-        type: 'consumable',
-        undoGrant: 3,
-        title: '3× Zurück-Knopf (Entscheidung korrigieren)',
-        desc: 'Erlaubt es dir in der Verhandlung, genau eine Entscheidung rückgängig zu machen, falls du dich verdrückt hast.',
-        cost: 15
-      }
-    ];
+    function spendPoints(amount) {
+      const cost = Number(amount);
+      if (!Number.isFinite(cost) || cost <= 0) return false;
+      const current = Math.max(0, Math.floor(Number(save.points) || 0));
+      if (current < cost) return false;
+      save.points = current - Math.floor(cost);
+      save.spentPoints = Math.max(0, Math.floor(Number(save.spentPoints) || 0)) + Math.floor(cost);
+      syncTrackingBaseline();
+      return true;
+    }
 
     const ENDINGS = {
       canon: {
@@ -953,7 +1027,7 @@
       const ach = ACHIEVEMENTS.find(a => a.id === id);
       if (!ach) return;
       save.achievements.push(id);
-      save.points += ach.reward;
+      addPoints(ach.reward, 'achievement');
       persistSave();
       showToast(`Erfolg: ${ach.title} (+${ach.reward} Punkte)`);
     }
@@ -1224,15 +1298,19 @@
       }
 
       if (state.view === 'cheater_check') {
-        const earned = getEarnedAchievementPoints();
-        const remaining = getRemainingAchievementPoints();
-        const total = getTotalAchievementPoints();
-        const hint = remaining === 0
-          ? `Du hast alle Erfolge (<strong>${earned} Punkte</strong>) – mehr ist regulär nicht möglich.`
-          : `Aus den noch offenen Erfolgen sind höchstens <strong>${remaining} Punkte</strong> zusätzlich erreichbar (${total} gesamt).`;
+        const earned = getEarnedAchievementPoints(save);
+        const spent = Number.isFinite(Number(save.spentPoints)) ? Math.max(0, Math.floor(Number(save.spentPoints))) : 0;
+        const minOwnedCost = getMinOwnedItemsCost(save);
+        const sum = save.points + spent;
+        const reason = getPointsCheatReason();
+        const reasonText = reason === 'points_injected'
+          ? ' Es wurden Punkte hinzugefügt, ohne dass ein neuer Erfolg freigeschaltet wurde.'
+          : spent < minOwnedCost
+            ? ` Außerdem liegen deine gekauften Items bei mindestens <strong>${minOwnedCost} Punkten</strong> Ausgaben.`
+            : '';
         app.innerHTML = `
           <h1>Du bist natürlich kein Schummler, oder?</h1>
-          <p class="subtitle">Du hast dir <strong>${save.points} Punkte</strong> eingetragen – ${hint}</p>
+          <p class="subtitle">Aktuell sind <strong>${save.points} Punkte</strong> vorhanden und <strong>${spent} Punkte</strong> ausgegeben (Summe: <strong>${sum}</strong>). Aus deinen bisherigen Erfolgen sind regulär höchstens <strong>${earned} Punkte</strong> gedeckt.${reasonText}</p>
           <div class="menu-actions">
             <button class="primary-btn" onclick="confirmNotCheater()">Ja</button>
             <button class="secondary-btn" onclick="denyCheaterCheck()">Nein</button>
@@ -1374,12 +1452,10 @@
       if (state.view === 'shop') {
         const comboCount = Array.isArray(save.counterSuitCombos) ? save.counterSuitCombos.length : 0;
         const visibleItems = SHOP_ITEMS.filter(item => !item.requiresComboCount || comboCount >= item.requiresComboCount);
-        const remainingAchPts = getRemainingAchievementPoints();
-        const totalAchPts = getTotalAchievementPoints();
 
         app.innerHTML = `
           <h1>Shop</h1>
-          <p class="subtitle">Aktueller Stand: <strong>${save.points} Punkte</strong> · Verbleibende Zurück-Ladungen: <strong>${save.undoCharges}</strong> (noch <strong>${remainingAchPts} Pkt.</strong> über offene Erfolge erreichbar, ${totalAchPts} gesamt). Zum klassischen Hintergrund kannst du jederzeit zurückkehren.</p>
+          <p class="subtitle">Aktueller Stand: <strong>${save.points} Punkte</strong> · Ausgegeben: <strong>${save.spentPoints} Punkte</strong> · Verbleibende Zurück-Ladungen: <strong>${save.undoCharges}</strong>. Zum klassischen Hintergrund kannst du jederzeit zurückkehren.</p>
           <div class="grid-cards">
             ${visibleItems.map(item => {
               const isConsumable = item.type === 'consumable';
@@ -1794,8 +1870,7 @@
         showToast(`Erst ab ${item.requiresComboCount} Gegenklage-Kombinationen verfügbar.`);
         return;
       }
-      if (save.points < item.cost) { showToast('Zu wenig Punkte.'); return; }
-      save.points -= item.cost;
+      if (!spendPoints(item.cost)) { showToast('Zu wenig Punkte.'); return; }
       if (item.type === 'consumable') {
         save.undoCharges = (save.undoCharges || 0) + (item.undoGrant || 1);
         if (id === 'undo_charges_3') save.purchasedUndoShop = true;
@@ -1825,14 +1900,15 @@
       playSoftClick();
       try {
         const parsed = JSON.parse(document.getElementById('save-json').value);
-        const undoCharges = Number.isFinite(Number(parsed.undoCharges)) ? Math.max(0, Math.floor(Number(parsed.undoCharges))) : 0;
-        save = {
-          ...DEFAULT_SAVE,
-          ...parsed,
-          counterSuitCombos: Array.isArray(parsed.counterSuitCombos) ? parsed.counterSuitCombos : [],
-          undoCharges,
-          purchasedUndoShop: Boolean(parsed.purchasedUndoShop) || undoCharges > 0
-        };
+        const previousPoints = save.points;
+        const previousEarned = getEarnedAchievementPoints(save);
+        save = normalizeSaveState(parsed);
+        if (!Number.isFinite(Number(parsed.lastKnownPoints))) {
+          save.lastKnownPoints = previousPoints;
+        }
+        if (!Number.isFinite(Number(parsed.lastKnownEarnedPoints))) {
+          save.lastKnownEarnedPoints = previousEarned;
+        }
         persistSave();
         if (isPointsCheated()) {
           state.isCheater = true;
@@ -1843,6 +1919,8 @@
           render();
           return;
         }
+        syncTrackingBaseline();
+        persistSave();
         showToast('Speicherstand importiert.');
         render();
       } catch {
@@ -1854,6 +1932,12 @@
       if (!confirm('Nur die Punkte auf 0 zurücksetzen? Erfolge, Enden und Designs bleiben erhalten.')) return;
       const earnHonest = state.pendingHonestReset;
       save.points = 0;
+      save.spentPoints = 0;
+      save.ownedItems = [];
+      save.undoCharges = 0;
+      save.purchasedUndoShop = false;
+      save.activeTheme = 'default';
+      syncTrackingBaseline();
       state.isCheater = false;
       state.showCheaterMessage = false;
       state.wasCheaterCheck = false;
@@ -1862,7 +1946,7 @@
       if (earnHonest) {
         grantAchievement('honest_skin');
       } else {
-        showToast('Punkte auf 0 zurückgesetzt.');
+        showToast('Punkte und Käufe zurückgesetzt.');
       }
       render();
     };
@@ -1871,6 +1955,7 @@
       if (!confirm('Wirklich gesamten Fortschritt, Punkte und gekaufte Designs löschen?')) return;
       const earnedHonest = state.wasCheaterCheck || state.pendingHonestReset;
       save = { ...DEFAULT_SAVE };
+      syncTrackingBaseline();
       state.isCheater = false;
       state.showCheaterMessage = false;
       state.wasCheaterCheck = false;
@@ -1888,6 +1973,9 @@
       state.isCheater = true;
       state.showCheaterMessage = false;
       state.view = 'cheater_check';
+    } else {
+      syncTrackingBaseline();
+      persistSave();
     }
 
     render();
