@@ -555,6 +555,7 @@
   <script>
     const SAVE_KEY = 'goettliche_gerichtsverhandlung_v16';
     const MAX_EXPOSED_MEPHISTO = 5;
+    const MAX_ACHIEVEMENT_POINTS = 225;
     const REGULAR_ENDING_IDS = ['canon', 'hell', 'split_mercy', 'earthly'];
 
     const DEFAULT_SAVE = {
@@ -700,7 +701,8 @@
       { id: 'play_mephisto', title: 'Advokat der Hölle', desc: 'Ein Spiel mit Mephisto-Zügen beenden.', reward: 25 },
       { id: 'read_evidence', title: 'Aktenkundig', desc: 'In einer Akte „Beweise“ oder „Originalzitat“ öffnen.', reward: 15 },
       { id: 'find_secret', title: 'Geheimnis gelüftet', desc: 'Ein geheimes Ende freischalten.', reward: 50 },
-      { id: 'three_endings', title: 'Kenner des Tribunals', desc: 'Mindestens 3 verschiedene Enden erspielen.', reward: 60 }
+      { id: 'three_endings', title: 'Kenner des Tribunals', desc: 'Mindestens 3 verschiedene Enden erspielen.', reward: 60 },
+      { id: 'close_call_5', title: 'Knapp daneben', desc: 'Ende V freigeschaltet, aber im Durchgang nur 4 statt 5 Hinweise gegen Mephistopheles gesammelt.', reward: 20, secret: true }
     ];
 
     const CLASSIC_THEME = {
@@ -1105,7 +1107,7 @@
       if (state.view === 'cheater_check') {
         app.innerHTML = `
           <h1>Du bist natürlich kein Schummler, oder?</h1>
-          <p class="subtitle">Du hast dir <strong>${save.points} Punkte</strong> eingetragen – regulär sind höchstens 205 möglich.</p>
+          <p class="subtitle">Du hast dir <strong>${save.points} Punkte</strong> eingetragen – regulär sind höchstens ${MAX_ACHIEVEMENT_POINTS} möglich.</p>
           <div class="menu-actions">
             <button class="primary-btn" onclick="confirmNotCheater()">Ja</button>
             <button class="secondary-btn" onclick="goMenu()">Nein</button>
@@ -1220,7 +1222,22 @@
           <div class="grid-cards">
             ${ACHIEVEMENTS.map(a => {
               const done = save.achievements.includes(a.id);
-              return `<div class="info-card"><div><div class="tag-row" style="margin-bottom:8px;"><span class="tag">+${a.reward} Pkt.</span>${done ? '<span class="tag unlocked-badge">Erreicht</span>' : ''}</div><h3>${escapeHtml(a.title)}</h3><p style="margin-top:6px;">${escapeHtml(a.desc)}</p></div></div>`;
+              const revealed = !a.secret || done;
+              const title = revealed ? a.title : '???';
+              const desc = revealed ? a.desc : 'Ein neuer Erfolg ist erreichbar.';
+              return `
+                <div class="info-card">
+                  <div>
+                    <div class="tag-row" style="margin-bottom:8px;">
+                      <span class="tag">+${a.reward} Pkt.</span>
+                      ${a.secret ? '<span class="tag secret">Geheim</span>' : ''}
+                      ${done ? '<span class="tag unlocked-badge">Erreicht</span>' : ''}
+                    </div>
+                    <h3>${escapeHtml(title)}</h3>
+                    <p style="margin-top:6px;">${escapeHtml(desc)}</p>
+                  </div>
+                </div>
+              `;
             }).join('')}
           </div>
           <div class="menu-actions"><button class="primary-btn" onclick="goMenu()">Hauptmenü</button><button class="secondary-btn" onclick="openShop()">Shop</button></div>
@@ -1234,7 +1251,7 @@
 
         app.innerHTML = `
           <h1>Shop</h1>
-          <p class="subtitle">Aktueller Stand: <strong>${save.points} Punkte</strong> · Verbleibende Zurück-Ladungen: <strong>${save.undoCharges}</strong> (insgesamt 205 Pkt. über Erfolge möglich). Zum klassischen Hintergrund kannst du jederzeit zurückkehren.</p>
+          <p class="subtitle">Aktueller Stand: <strong>${save.points} Punkte</strong> · Verbleibende Zurück-Ladungen: <strong>${save.undoCharges}</strong> (insgesamt ${MAX_ACHIEVEMENT_POINTS} Pkt. über Erfolge möglich). Zum klassischen Hintergrund kannst du jederzeit zurückkehren.</p>
           <div class="grid-cards">
             ${visibleItems.map(item => {
               const isConsumable = item.type === 'consumable';
@@ -1366,6 +1383,7 @@
         if (state.usedGott) grantAchievement('play_gott');
         if (state.usedMephisto) grantAchievement('play_mephisto');
         if (ending.secret) grantAchievement('find_secret');
+        if (ending.id === 'secret_mephisto' && state.exposedMephisto === 4) grantAchievement('close_call_5');
         if (save.unlockedEndings.length >= 3) grantAchievement('three_endings');
         persistSave();
         updateChrome();
@@ -1663,7 +1681,7 @@
           undoCharges: Number.isFinite(Number(parsed.undoCharges)) ? Math.max(0, Math.floor(Number(parsed.undoCharges))) : 0
         };
         persistSave();
-        if (Number(save.points) >= 206) {
+        if (Number(save.points) > MAX_ACHIEVEMENT_POINTS) {
           state.view = 'cheater_check';
           render();
           return;
