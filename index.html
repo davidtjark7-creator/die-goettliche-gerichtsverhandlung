@@ -898,7 +898,6 @@
       const minOwnedCost = getMinOwnedItemsCost(save);
       if (spent < minOwnedCost) return 'spent_below_owned';
 
-      // Schutz gegen nachträgliches Hinzufügen von Punkten ohne passenden neuen Erfolg
       const prevPts = Number.isFinite(Number(save.lastKnownPoints)) ? Math.max(0, Math.floor(Number(save.lastKnownPoints))) : pts;
       const prevEarned = Number.isFinite(Number(save.lastKnownEarnedPoints)) ? Math.max(0, Math.floor(Number(save.lastKnownEarnedPoints))) : earned;
       const earnedDelta = Math.max(0, earned - prevEarned);
@@ -996,6 +995,7 @@
       showCheaterMessage: false,
       wasCheaterCheck: false,
       pendingHonestReset: false,
+      lastImportConflict: '',
       usedUndoInRun: false,
       usedGott: false,
       usedMephisto: false,
@@ -1333,9 +1333,16 @@
       }
 
       if (state.view === 'saves') {
+        const conflictNotice = state.lastImportConflict
+          ? `<div class="note-box" style="border-left-color: #ff4d4d;">
+               <p><strong>Hinweis zum letzten Import:</strong> ${escapeHtml(state.lastImportConflict)}</p>
+             </div>`
+          : '';
+
         app.innerHTML = `
           <h1>Speicherstandverwaltung</h1>
           <p class="subtitle">Exportiere deinen Fortschritt für ein anderes Gerät, importiere einen Code oder setze Punkte bzw. alles für die Klasse zurück.</p>
+          ${conflictNotice}
           <textarea class="save-box" id="save-json">${JSON.stringify(save, null, 2)}</textarea>
           <div class="menu-actions">
             <button class="primary-btn" onclick="importSave()">Code importieren</button>
@@ -1911,6 +1918,12 @@
         }
         persistSave();
         if (isPointsCheated()) {
+          const reason = getPointsCheatReason();
+          state.lastImportConflict = reason === 'points_injected'
+            ? 'Der Import wurde abgefangen: Punkte wurden ohne passenden neuen Erfolg erhöht.'
+            : reason === 'spent_below_owned'
+              ? 'Der Import wurde abgefangen: Die ausgegebenen Punkte passen nicht zu den gekauften Items.'
+              : 'Der Import wurde abgefangen: Die Punktesumme passt nicht zu den freigeschalteten Erfolgen.';
           state.isCheater = true;
           state.showCheaterMessage = false;
           state.wasCheaterCheck = false;
@@ -1919,6 +1932,7 @@
           render();
           return;
         }
+        state.lastImportConflict = '';
         syncTrackingBaseline();
         persistSave();
         showToast('Speicherstand importiert.');
@@ -1942,6 +1956,7 @@
       state.showCheaterMessage = false;
       state.wasCheaterCheck = false;
       state.pendingHonestReset = false;
+      state.lastImportConflict = '';
       persistSave();
       if (earnHonest) {
         grantAchievement('honest_skin');
@@ -1960,6 +1975,7 @@
       state.showCheaterMessage = false;
       state.wasCheaterCheck = false;
       state.pendingHonestReset = false;
+      state.lastImportConflict = '';
       persistSave();
       if (earnedHonest) {
         grantAchievement('honest_skin');
