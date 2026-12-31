@@ -741,13 +741,13 @@
       { id: 'theme_walpurgis', type: 'theme', themeClass: 'theme-walpurgis', title: 'Design: Walpurgisnacht', desc: 'Smaragdgrün und dunkles Violett für die Brocken-Atmosphäre.', cost: 35 },
       { id: 'theme_seal', type: 'theme', themeClass: 'theme-seal', title: 'Design: Blutrotes Siegel', desc: 'Tiefes Weinrot und Messing wie ein frisch gesiegeltes Urteil.', cost: 40 },
       { id: 'theme_pale_yellow', type: 'theme', themeClass: 'theme-pale-yellow', title: 'Design: Hellgelb & Braun', desc: 'Helle gelbe Fläche mit klaren braunen Rändern.', cost: 30 },
-      { id: 'hint_secret_5', type: 'hint', title: 'Hinweis: Geheimes Ende V', desc: 'Zeigt in der Enden-Übersicht den Weg zur Gegenklage.', cost: 20, hintText: 'Sammle in Akt I mindestens 2 Punkte gegen Mephistopheles (Wette anfechten oder Valentin-Anstiftung) und nimm in der Nachverhandlung die Gegenklage an.' },
+      { id: 'hint_secret_5', type: 'hint', title: 'Hinweis: Geheimes Ende V', desc: 'Zeigt in der Enden-Übersicht den Weg zur Gegenklage.', cost: 20, hintText: 'Sammle in Akt I mindestens 2 Punkte gegen Mephistopheles (Wette anfechten oder Valentin-Anstiftung) für die Nachverhandlung – für die interaktive Gegenklage im 1P-Solo als Gott braucht es 5/5 Hinweise.' },
       { id: 'hint_secret_6', type: 'hint', title: 'Hinweis: Geheimes Ende VI', desc: 'Zeigt in der Enden-Übersicht den Weg zu „Buße bricht den Pakt“.', cost: 20, hintText: 'Wähle im Kerker-Wendepunkt „Bleiben statt fliehen“ (oder „Spöttische Buße“) und halte Margaretes Waage bei höchstens 0 (nicht in die schwere Verdammnis).' },
       {
         id: 'counter_suit_shortcut_btn',
         type: 'feature',
         title: 'Enden-Knopf: Direkte Gegenklage',
-        desc: 'Schaltet im Enden-Menü den Direktknopf ins Verurteilungs-/Gegenklage-Menü frei (erfordert alle regulären Enden).',
+        desc: 'Schaltet im Enden-Menü den Direktknopf ins Verurteilungs-/Gegenklage-Menü frei (erfordert alle 4 regulären Enden und mindestens 2 Gegenklage-Kombinationen).',
         cost: 30,
         requiresComboCount: 2
       },
@@ -1095,7 +1095,7 @@
         dialogue: (role) => role === 'Gott'
           ? [
               { speaker: 'Gerichtsschreiber', text: 'Das Tribunal ruft Heinrich Faust auf.' },
-              { speaker: 'Mephistopheles', text: '„Dein ‚guter Mensch‘ hat Margarete im Kerker im Stich gelassen, Herr. Soll ich auf unseren Pakt pochen?"' }
+              { speaker: 'Mephistopheles', text: '„Dein ‚guter Mensch‘ hat Margarete im Kerker im Stich gelassen, Herr. Soll ich auf unseren Pakt pochen?“' }
             ]
           : [
               { speaker: 'Gerichtsschreiber', text: 'Das Tribunal ruft Heinrich Faust auf.' },
@@ -1197,15 +1197,20 @@
         dossier: {
           summary: 'Kindesmord im Ausnahmezustand, Mitbeteiligung am Schlaftrunk, gesellschaftliche Ächtung – aber Weigerung zur Flucht.',
           evidence: 'Kerkergebet, Urteil der Stadt.',
-          quote: '„Gericht Gottes! Dir hab’ ich mich übergeben!“'
+          quote: '„Gericht Gottes! Dir hab’ ich mich übergeben!“',
+          quoteMeta: {
+            chapter: 'Kerker',
+            speaker: 'Margarete (Gretchen)',
+            context: 'Margarete lehnt die Flucht mit Faust ab und übergibt sich dem göttlichen Gericht – Reue und Schuld stehen hier direkt gegenüber.'
+          }
         },
         dialogue: (role) => role === 'Gott'
           ? [
-              { speaker: 'Tribunal', text: '„Das Tribunal prüft: Wiegt die Reue im Kerker schwerer als die Tat – oder bleibt die Schuld bestehen?“' },
+              { speaker: 'Tribunal', text: 'Das Tribunal prüft: Wiegt die Reue im Kerker schwerer als die Tat – oder bleibt die Schuld bestehen?' },
               { speaker: 'Mephistopheles', text: 'Ein totes Kind, Herr. Selbst dein Mitleid hat Grenzen.' }
             ]
           : [
-              { speaker: 'Tribunal', text: '„Das Tribunal prüft: Wiegt die Reue im Kerker schwerer als die Tat – oder bleibt die Schuld bestehen?“' },
+              { speaker: 'Tribunal', text: 'Das Tribunal prüft: Wiegt die Reue im Kerker schwerer als die Tat – oder bleibt die Schuld bestehen?' },
               { speaker: 'Gott', text: 'Sie flieht nicht – sie übergibt sich dem Gericht.' }
             ],
         choices: (role) => role === 'Gott'
@@ -1224,7 +1229,12 @@
         dossier: {
           summary: 'Hinweise auf aktive Verführung im Protokoll.',
           evidence: 'Gesammelte Aktennotizen.',
-          quote: '„Von Zeit zu Zeit seh’ ich den Alten gern.“'
+          quote: '„Staub soll er fressen, und mit Lust…“',
+          quoteMeta: {
+            chapter: 'Prolog im Himmel',
+            speaker: 'Mephistopheles',
+            context: 'Mephistopheles zeigt schon im Prolog seine Verachtung und Lust am Niedergang – ein starker Beleg für seine Voreingenommenheit.'
+          }
         },
         dialogue: () => [{ speaker: 'Tribunal', text: 'Soll die Rolle des Anklägers selbst zum Verfahren werden?' }],
         choices: () => [
